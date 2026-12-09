@@ -5,7 +5,7 @@
 Open `index.html` to preview the cinematic entry. Click the image or title,
 or press Enter, to open the archive. The five quotes appear in order and stay visible.
 
-The 15 supplied film stills are stored as compressed WebP files in
+The 13 selected film stills are stored in filename order as compressed WebP files in
 `assets/entry-stills/`. The opening still is referenced by the preload and initial
 image in `index.html` and should match the first item in `assets/entry-scenes.js`.
 To adjust the sequence or crop alignment, edit the scene list:
