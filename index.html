@@ -9,7 +9,7 @@
     <link rel="icon" href="assets/wisteria-mark.svg" type="image/svg+xml">
     <link rel="preload" href="assets/entry-stills/01.webp" as="image">
     <link rel="stylesheet" href="assets/entry.css">
-    <noscript><style>.memory-line:not(.is-visible), .entry .start-hint { opacity: 1; transform: none; }</style></noscript>
+    <noscript><style>.memory-line:not(.is-visible), .entry .start-hint, #entry-title { opacity: 1; visibility: visible; transform: none; }</style></noscript>
     <script src="assets/entry-scenes.js" defer></script>
     <script src="assets/entry.js" defer></script>
 </head>
@@ -35,7 +35,20 @@
             <p class="start-hint" lang="en" aria-hidden="true">TOUCH TO START</p>
         </div>
         <audio id="entry-audio" preload="none" loop></audio>
-        <button class="entry-music" id="entry-music" type="button" hidden>播放 Tears in the Rain</button>
+        <button class="entry-music" id="entry-music" type="button" hidden>
+            <span id="entry-music-label">播放 <span lang="en">Tears in the Rain</span></span>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="19" cy="25" r="13" />
+                <circle class="record-groove" cx="19" cy="25" r="9.5" />
+                <circle cx="19" cy="25" r="2" />
+                <path class="record-groove" d="M19 18a7 7 0 0 1 7 7" />
+                <g class="record-needle">
+                    <path d="M38 11v8l-10 5" />
+                    <path class="needle-tip" d="m27 24-2 1" />
+                </g>
+                <circle cx="38" cy="11" r="2.5" />
+            </svg>
+        </button>
     </main>
 </body>
 </html>

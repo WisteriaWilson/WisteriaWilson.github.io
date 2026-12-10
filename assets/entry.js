@@ -4,6 +4,9 @@
     const sceneStage = entry.querySelector(".scenes");
     const memoryLines = [...document.querySelectorAll(".memory-line")];
     const lastMemory = memoryLines.at(-1);
+    document.getElementById("entry-title").addEventListener("animationend", event => {
+        if (event.animationName === "title-reveal") entry.classList.add("title-complete");
+    });
     lastMemory.addEventListener("transitionend", event => {
         if (event.propertyName === "transform" && lastMemory.classList.contains("is-visible")) {
             entry.classList.add("quotes-complete");
@@ -17,6 +20,8 @@
     if (!scenes.length) scenes.push({ src: layers[0].getAttribute("src"), label: "Memory study" });
     let starting = false;
     let navigationTimer = 0;
+    let musicFade = 0;
+    let volumeBeforeFade;
     let frameId = 0;
     let lastFrame = 0;
     let sceneTime = 0;
@@ -33,6 +38,7 @@
     let dragged = false;
     const music = document.getElementById("entry-audio");
     const musicButton = document.getElementById("entry-music");
+    const musicLabel = document.getElementById("entry-music-label");
     const musicSource = window.WISTERIA_ENTRY_MUSIC;
     let musicMuted = false;
     try {
@@ -42,7 +48,26 @@
     } catch {}
 
     function updateMusicButton() {
-        musicButton.textContent = music.paused ? "播放 Tears in the Rain" : "暂停 Tears in the Rain";
+        musicButton.classList.toggle("is-playing", !music.paused);
+        musicLabel.firstChild.textContent = music.paused ? "播放 " : "暂停 ";
+    }
+
+    function stopMusic() {
+        clearInterval(musicFade);
+        music.pause();
+        if (volumeBeforeFade !== undefined) {
+            music.volume = volumeBeforeFade;
+            volumeBeforeFade = undefined;
+        }
+    }
+
+    function fadeOutMusic(duration) {
+        volumeBeforeFade = music.volume;
+        const start = performance.now();
+        musicFade = setInterval(() => {
+            const remaining = Math.max(0, 1 - (performance.now() - start) / duration);
+            music.volume = volumeBeforeFade * remaining ** 2;
+        }, 16);
     }
 
     function playMusic() {
@@ -52,10 +77,12 @@
     if (typeof musicSource === "string" && musicSource.trim()) {
         music.src = musicSource;
         musicButton.hidden = false;
+        updateMusicButton();
         music.addEventListener("play", updateMusicButton);
         music.addEventListener("pause", updateMusicButton);
         music.addEventListener("error", () => { musicButton.hidden = true; });
         musicButton.addEventListener("click", () => {
+            if (starting) return;
             if (music.paused) playMusic();
             else music.pause();
         });
@@ -68,15 +95,19 @@
     }
 
     function enter(event) {
-        if (event.target === musicButton) return;
+        if (musicButton.contains(event.target)) return;
         if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (starting || (event.type === "click" && event.detail > 0 && dragged)) return;
         starting = true;
-        music.pause();
+        const fading = !music.paused && !music.muted && music.volume > 0;
+        if (fading) fadeOutMusic(800);
         entry.classList.add("started");
         syncMotion();
-        navigationTimer = setTimeout(() => { location.href = link.href; }, reducedMotion.matches ? 0 : 850);
+        navigationTimer = setTimeout(() => {
+            stopMusic();
+            location.href = link.href;
+        }, reducedMotion.matches && !fading ? 0 : 850);
     }
 
     entry.addEventListener("click", enter);
@@ -183,7 +214,7 @@
         if (reducedMotion.matches) {
             memoryLines.forEach(line => line.classList.add("is-visible"));
             quoteIndex = memoryLines.length - 1;
-            entry.classList.add("quotes-complete");
+            entry.classList.add("quotes-complete", "title-complete");
         }
         if (motionEnabled()) frameId = requestAnimationFrame(frame);
     }
@@ -212,7 +243,7 @@
     document.addEventListener("visibilitychange", syncMotion);
     reducedMotion.addEventListener("change", syncMotion);
     window.addEventListener("pagehide", () => {
-        music.pause();
+        stopMusic();
         cancelAnimationFrame(frameId);
         clearTimeout(navigationTimer);
     });

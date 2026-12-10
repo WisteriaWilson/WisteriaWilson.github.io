@@ -3,1147 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wisteria Personal Archive</title>
+    <title>Wisteria Wilson Personal Archive</title>
     <link rel="icon" href="assets/wisteria-mark.svg" type="image/svg+xml">
-    <style>
-        :root {
-            --font-cn: "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-            --font-display: "Space Grotesk", "IBM Plex Sans", "Rajdhani", "DIN Alternate", "Bahnschrift", sans-serif;
-            --font-mono: "IBM Plex Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-            --bg: #080706;
-            --bg-deep: #030303;
-            --surface: rgba(19, 17, 14, 0.74);
-            --surface-soft: rgba(31, 27, 22, 0.48);
-            --surface-elevated: rgba(42, 35, 27, 0.62);
-            --text: #efe4ce;
-            --text-soft: rgba(239, 228, 206, 0.72);
-            --text-faint: rgba(239, 228, 206, 0.42);
-            --text-ghost: rgba(239, 228, 206, 0.24);
-            --amber: #cfa05c;
-            --amber-soft: rgba(207, 160, 92, 0.42);
-            --amber-faint: rgba(207, 160, 92, 0.13);
-            --rust: #9d4a34;
-            --rust-soft: rgba(157, 74, 52, 0.22);
-            --blue: #8794b8;
-            --blue-soft: rgba(135, 148, 184, 0.16);
-            --green: #76bd93;
-            --edge: rgba(237, 209, 162, 0.12);
-            --edge-mid: rgba(237, 209, 162, 0.22);
-            --edge-hot: rgba(237, 209, 162, 0.42);
-            --shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
-            --shadow-soft: 0 12px 34px rgba(0, 0, 0, 0.28);
-            --radius-sm: 8px;
-            --radius-md: 16px;
-            --radius-lg: 26px;
-            --gap: clamp(12px, 1.2vw, 18px);
-            --duration: 230ms;
-            --duration-slow: 780ms;
-            --ease: cubic-bezier(.2, .8, .2, 1);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-            min-height: 100%;
-        }
-
-        body {
-            overflow: hidden;
-            background:
-                radial-gradient(circle at 15% 16%, rgba(207, 160, 92, 0.08), transparent 24%),
-                radial-gradient(circle at 82% 76%, rgba(135, 148, 184, 0.07), transparent 28%),
-                linear-gradient(145deg, #0e0b08, #050504 62%, #0a0806);
-            color: var(--text);
-            font-family: var(--font-cn);
-        }
-
-        button,
-        input {
-            font: inherit;
-        }
-
-        button {
-            color: inherit;
-        }
-
-        .archive-shell {
-            position: relative;
-            height: 100vh;
-            min-height: 0;
-            display: grid;
-            grid-template-rows: 58px minmax(0, 1fr) clamp(224px, 26vh, 260px);
-            gap: var(--gap);
-            padding: clamp(14px, 1.4vw, 22px);
-            overflow: hidden;
-            isolation: isolate;
-        }
-
-        .archive-shell::before,
-        .archive-shell::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-        }
-
-        .archive-shell::before {
-            z-index: 0;
-            background:
-                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
-                linear-gradient(180deg, rgba(255,255,255,.014) 1px, transparent 1px),
-                radial-gradient(circle at 78% 8%, rgba(207,160,92,.09), transparent 28%);
-            background-size: 96px 96px, 96px 96px, auto;
-            mask-image: radial-gradient(circle at 52% 54%, black 0 56%, transparent 92%);
-        }
-
-        .archive-shell::after {
-            z-index: 20;
-            opacity: .36;
-            background:
-                radial-gradient(circle at center, transparent 58%, rgba(0,0,0,.58)),
-                repeating-linear-gradient(180deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px);
-        }
-
-        .orbit {
-            position: absolute;
-            right: -18vw;
-            top: -26vw;
-            z-index: 0;
-            width: 58vw;
-            aspect-ratio: 1;
-            pointer-events: none;
-            border: 1px solid rgba(207,160,92,.06);
-            border-radius: 50%;
-            animation: slowSpin 72s linear infinite;
-        }
-
-        .orbit::before,
-        .orbit::after {
-            content: "";
-            position: absolute;
-            inset: 18%;
-            border: 1px solid rgba(135,148,184,.07);
-            border-radius: inherit;
-        }
-
-        .orbit::after {
-            inset: 38%;
-            border-color: rgba(207,160,92,.06);
-        }
-
-        .topbar,
-        .stage,
-        .lower-deck {
-            position: relative;
-            z-index: 2;
-        }
-
-        .topbar {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            gap: var(--gap);
-        }
-
-        .brand {
-            display: inline-grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-items: center;
-            gap: 12px;
-            width: fit-content;
-            color: var(--text);
-            text-decoration: none;
-        }
-
-        .brand svg {
-            width: 38px;
-            color: var(--amber);
-            filter: drop-shadow(0 0 16px rgba(207,160,92,.22));
-            animation: markBreath 7s ease-in-out infinite;
-        }
-
-        .brand-copy {
-            display: grid;
-            gap: 3px;
-        }
-
-        .brand-copy strong {
-            color: rgba(245,230,200,.92);
-            font: 650 .84rem/1 var(--font-display);
-            letter-spacing: .12em;
-            text-transform: uppercase;
-        }
-
-        .brand-copy span,
-        .readout,
-        .label {
-            color: var(--text-faint);
-            font: 600 .56rem/1 var(--font-mono);
-            letter-spacing: .16em;
-            text-transform: uppercase;
-        }
-
-        .top-tools {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .readout {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .readout span + span::before {
-            content: "";
-            display: inline-block;
-            width: 2px;
-            height: 2px;
-            margin-right: 12px;
-            border-radius: 50%;
-            background: var(--amber-soft);
-            vertical-align: middle;
-        }
-
-        .icon-button {
-            display: grid;
-            place-items: center;
-            width: 34px;
-            height: 34px;
-            border: 1px solid rgba(237,209,162,.1);
-            border-radius: 999px;
-            background: rgba(255,255,255,.018);
-            color: var(--text-faint);
-            cursor: pointer;
-            transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease), background var(--duration) var(--ease);
-        }
-
-        .icon-button:hover,
-        .icon-button:focus-visible {
-            color: var(--text);
-            border-color: var(--edge-hot);
-            background: rgba(255,255,255,.04);
-            outline: none;
-        }
-
-        .icon-button svg,
-        .nav-button svg,
-        .player-button svg {
-            width: 17px;
-            height: 17px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 1.7;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .stage {
-            min-height: 0;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .stage-card {
-            position: relative;
-            min-height: 0;
-            display: grid;
-            grid-template-rows: auto minmax(0, 1fr);
-            overflow: hidden;
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--edge);
-            background:
-                radial-gradient(circle at 60% 42%, var(--section-glow, rgba(135,148,184,.12)), transparent 34%),
-                linear-gradient(145deg, rgba(255,255,255,.035), transparent 42%),
-                linear-gradient(180deg, rgba(34,29,23,.72), rgba(8,8,7,.88));
-            box-shadow: var(--shadow);
-        }
-
-        .stage-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            border-radius: inherit;
-            background:
-                linear-gradient(90deg, rgba(237,209,162,.34), transparent 12%, transparent 82%, rgba(135,148,184,.13)),
-                linear-gradient(180deg, rgba(255,255,255,.055), transparent 20%);
-            mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            padding: 1px;
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            opacity: .52;
-        }
-
-        .stage-head {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
-            align-items: center;
-            gap: clamp(12px, 1.4vw, 22px);
-            padding: clamp(14px, 1.5vw, 20px) clamp(16px, 1.9vw, 26px);
-            border-bottom: 1px solid rgba(237,209,162,.08);
-            background:
-                linear-gradient(90deg, rgba(157,74,52,.18), transparent 62%),
-                rgba(255,255,255,.012);
-        }
-
-        .section-number {
-            color: rgba(245,228,206,.9);
-            font: 750 clamp(2rem, 4vw, 3.9rem)/.82 var(--font-display);
-            letter-spacing: -.05em;
-        }
-
-        .section-meta {
-            min-width: 0;
-            display: grid;
-            gap: 6px;
-        }
-
-        .section-meta .label {
-            color: var(--amber);
-        }
-
-        .section-meta h1 {
-            margin: 0;
-            color: rgba(245,228,206,.94);
-            font: 740 clamp(1.5rem, 3.1vw, 3.2rem)/.98 var(--font-display);
-            letter-spacing: .04em;
-            text-transform: uppercase;
-        }
-
-        .section-status {
-            padding: 7px 10px;
-            border: 1px solid rgba(237,209,162,.12);
-            color: var(--text-faint);
-            font: 700 .56rem/1 var(--font-mono);
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            background: rgba(255,255,255,.018);
-        }
-
-        .stage-body {
-            position: relative;
-            min-height: 0;
-            padding: clamp(16px, 2vw, 28px);
-        }
-
-        .stage-body::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            opacity: .44;
-            background:
-                repeating-linear-gradient(112deg, transparent 0 58px, rgba(255,255,255,.026) 59px 61px),
-                radial-gradient(circle at 62% 50%, rgba(135,148,184,.11), transparent 26%);
-        }
-
-        .view-panel {
-            position: relative;
-            z-index: 1;
-            height: 100%;
-            min-height: 0;
-            animation: viewIn var(--duration-slow) var(--ease) both;
-        }
-
-        .view-panel h2,
-        .view-panel h3,
-        .view-panel p {
-            margin-top: 0;
-        }
-
-        .view-panel p {
-            color: var(--text-soft);
-            line-height: 1.75;
-        }
-
-        .about-layout {
-            height: 100%;
-            min-height: 0;
-            display: grid;
-            grid-template-columns: minmax(0, .98fr) minmax(240px, .42fr);
-            gap: clamp(20px, 3vw, 44px);
-            align-items: center;
-        }
-
-        .intro-copy {
-            max-width: 66ch;
-        }
-
-        .kicker {
-            display: inline-flex;
-            margin-bottom: 12px;
-            padding: 5px 9px;
-            border-left: 1px solid var(--amber-soft);
-            color: var(--amber);
-            font: 700 .58rem/1 var(--font-mono);
-            letter-spacing: .18em;
-            text-transform: uppercase;
-            background: linear-gradient(90deg, rgba(207,160,92,.09), transparent);
-        }
-
-        .hero-title {
-            margin: 0;
-            color: rgba(245,228,206,.96);
-            font: 760 clamp(2.2rem, 5vw, 5rem)/.96 var(--font-display);
-            letter-spacing: .04em;
-            text-transform: uppercase;
-        }
-
-        .lead {
-            max-width: 50ch;
-            margin: 18px 0 0;
-            color: var(--text-soft);
-            font-size: clamp(.92rem, 1.05vw, 1.05rem);
-        }
-
-        .tag-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 22px;
-        }
-
-        .tag,
-        .metadata span,
-        .project-chip,
-        .contact-tag {
-            display: inline-flex;
-            align-items: center;
-            width: fit-content;
-            min-height: 26px;
-            padding: 6px 9px;
-            border: 1px solid rgba(237,209,162,.1);
-            border-radius: 999px;
-            background: rgba(0,0,0,.14);
-            color: var(--text-faint);
-            font: 600 .58rem/1 var(--font-mono);
-            letter-spacing: .06em;
-        }
-
-        .portrait-frame {
-            align-self: stretch;
-            min-height: clamp(202px, 28vh, 248px);
-            position: relative;
-            display: grid;
-            place-items: center;
-            border: 1px solid rgba(237,209,162,.12);
-            background:
-                radial-gradient(circle at 50% 40%, rgba(135,148,184,.18), transparent 36%),
-                linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.28));
-            overflow: hidden;
-        }
-
-        .portrait-frame::before {
-            content: "";
-            position: absolute;
-            inset: 14px;
-            border: 1px solid rgba(237,209,162,.08);
-            clip-path: polygon(0 0, 42% 0, 42% 1px, 0 1px, 0 100%, 1px 100%, 1px 0);
-        }
-
-        .portrait-core {
-            width: min(68%, 220px);
-            aspect-ratio: .72;
-            border-radius: 42% 42% 18% 18%;
-            background:
-                linear-gradient(180deg, rgba(245,228,206,.2), transparent 34%),
-                radial-gradient(circle at 50% 22%, rgba(245,228,206,.62) 0 15%, transparent 16%),
-                linear-gradient(180deg, rgba(135,148,184,.2), rgba(27,25,24,.9));
-            filter: grayscale(.35) saturate(.7);
-            box-shadow: 0 28px 70px rgba(0,0,0,.4);
-            opacity: .84;
-        }
-
-        .metadata {
-            position: absolute;
-            left: 18px;
-            right: 18px;
-            bottom: 18px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-        }
-
-        .works-layout {
-            height: 100%;
-            display: grid;
-            grid-template-columns: minmax(0, .88fr) minmax(360px, .62fr);
-            gap: clamp(18px, 2.4vw, 34px);
-            min-height: 0;
-        }
-
-        .featured-work {
-            position: relative;
-            min-height: 0;
-            padding: clamp(18px, 2.2vw, 30px);
-            border-left: 1px solid var(--edge-mid);
-            background:
-                radial-gradient(circle at 78% 28%, rgba(207,160,92,.13), transparent 24%),
-                rgba(0,0,0,.11);
-            overflow: hidden;
-        }
-
-        .featured-work h2 {
-            margin: 0;
-            max-width: 12ch;
-            color: var(--text);
-            font: 760 clamp(2rem, 4.2vw, 4.4rem)/.94 var(--font-display);
-            letter-spacing: .03em;
-            text-transform: uppercase;
-        }
-
-        .featured-work p {
-            max-width: 46ch;
-            margin: 18px 0 0;
-        }
-
-        .project-index {
-            display: grid;
-            align-content: center;
-            gap: 10px;
-            min-height: 0;
-        }
-
-        .project-row {
-            appearance: none;
-            width: 100%;
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
-            gap: 12px;
-            align-items: center;
-            padding: 13px 0;
-            border: 0;
-            border-bottom: 1px solid rgba(237,209,162,.09);
-            background: transparent;
-            color: var(--text-soft);
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .project-row:hover,
-        .project-row:focus-visible,
-        .project-row.active {
-            color: var(--text);
-            outline: none;
-        }
-
-        .project-row strong {
-            font: 700 1rem/1.1 var(--font-cn);
-        }
-
-        .project-row small,
-        .project-row span {
-            color: var(--text-faint);
-            font: 600 .56rem/1 var(--font-mono);
-            letter-spacing: .12em;
-            text-transform: uppercase;
-        }
-
-        .hobby-layout {
-            height: 100%;
-            display: grid;
-            grid-template-columns: minmax(0, .7fr) minmax(320px, .5fr);
-            gap: clamp(20px, 3vw, 46px);
-            align-items: center;
-        }
-
-        .interest-map {
-            position: relative;
-            min-height: 0;
-            height: clamp(218px, 31vh, 300px);
-            align-self: center;
-            border: 1px solid rgba(237,209,162,.09);
-            border-radius: 48%;
-            background:
-                repeating-radial-gradient(circle, transparent 0 52px, rgba(237,209,162,.08) 53px 54px),
-                conic-gradient(from 20deg, rgba(207,160,92,.15), transparent 22%, rgba(135,148,184,.14), transparent 62%, rgba(157,74,52,.12));
-        }
-
-        .interest-node {
-            position: absolute;
-            transform: translate(-50%, -50%);
-            color: var(--text);
-            font: 700 .72rem/1 var(--font-mono);
-            letter-spacing: .12em;
-            text-transform: uppercase;
-        }
-
-        .interest-node::before {
-            content: "";
-            display: block;
-            width: 9px;
-            height: 9px;
-            margin-bottom: 7px;
-            border-radius: 50%;
-            background: var(--amber);
-            box-shadow: 0 0 18px rgba(207,160,92,.42);
-        }
-
-        .habit-stack {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px 14px;
-            align-content: center;
-        }
-
-        .habit-item {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 7px 12px;
-            align-items: center;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(237,209,162,.09);
-        }
-
-        .habit-item strong {
-            color: var(--text);
-        }
-
-        .habit-item p {
-            margin: 0;
-            font-size: .88rem;
-            line-height: 1.46;
-        }
-
-        .habit-bar {
-            grid-column: 1 / -1;
-            height: 5px;
-            border-radius: 999px;
-            overflow: hidden;
-            background: rgba(255,255,255,.06);
-        }
-
-        .habit-bar i {
-            display: block;
-            width: var(--value);
-            height: 100%;
-            background: linear-gradient(90deg, var(--blue), var(--amber));
-        }
-
-        .music-layout,
-        .contact-layout {
-            height: 100%;
-            display: grid;
-            grid-template-columns: minmax(0, .72fr) minmax(340px, .5fr);
-            gap: clamp(18px, 2.8vw, 42px);
-            align-items: center;
-        }
-
-        .mood-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .mood-card,
-        .contact-card {
-            padding: 16px;
-            border: 1px solid rgba(237,209,162,.09);
-            background: rgba(0,0,0,.12);
-        }
-
-        .mood-card strong,
-        .contact-card strong {
-            display: block;
-            color: var(--text);
-            font: 720 1.02rem/1.2 var(--font-display);
-        }
-
-        .mood-card p,
-        .contact-card p {
-            margin: 8px 0 0;
-            font-size: .82rem;
-        }
-
-        .contact-list {
-            display: grid;
-            gap: 10px;
-        }
-
-        .copy-button {
-            appearance: none;
-            width: 100%;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 12px;
-            align-items: center;
-            padding: 12px 0;
-            border: 0;
-            border-bottom: 1px solid rgba(237,209,162,.09);
-            background: transparent;
-            color: var(--text-soft);
-            cursor: pointer;
-            text-align: left;
-        }
-
-        .copy-button:hover,
-        .copy-button:focus-visible {
-            color: var(--text);
-            outline: none;
-        }
-
-        .copy-button code {
-            color: inherit;
-            font: 600 .78rem/1.2 var(--font-mono);
-        }
-
-        .lower-deck {
-            display: grid;
-            grid-template-columns: minmax(410px, .72fr) minmax(0, 1fr) minmax(430px, .8fr);
-            grid-template-areas: "player status nav";
-            gap: var(--gap);
-            min-height: 0;
-        }
-
-        .module-nav,
-        .player,
-        .feedback {
-            position: relative;
-            min-height: 0;
-            border: 1px solid var(--edge);
-            border-radius: var(--radius-md);
-            background:
-                linear-gradient(145deg, rgba(255,255,255,.032), transparent 38%),
-                rgba(17,15,12,.74);
-            box-shadow: var(--shadow-soft);
-            overflow: hidden;
-        }
-
-        .player {
-            grid-area: player;
-            display: grid;
-            grid-template-columns: 78px minmax(0, 1fr);
-            grid-template-rows: auto minmax(0, 1fr) auto auto;
-            gap: 8px 12px;
-            padding: 14px;
-        }
-
-        .cover {
-            grid-row: 1 / -1;
-            position: relative;
-            align-self: stretch;
-            min-height: 106px;
-            border: 1px solid rgba(237,209,162,.1);
-            background:
-                radial-gradient(circle at 50% 50%, rgba(245,228,206,.8) 0 3px, transparent 4px),
-                repeating-radial-gradient(circle, transparent 0 16px, rgba(207,160,92,.22) 17px 18px),
-                conic-gradient(from 0deg, rgba(207,160,92,.32), rgba(135,148,184,.12), rgba(157,74,52,.18), rgba(207,160,92,.32));
-            overflow: hidden;
-        }
-
-        .cover.playing {
-            animation: slowSpin 22s linear infinite;
-        }
-
-        .track-meta {
-            grid-column: 2;
-            grid-row: 1;
-            min-width: 0;
-            display: grid;
-            gap: 6px;
-            align-items: start;
-        }
-
-        .track-meta h2 {
-            margin: 3px 0 2px;
-            overflow: hidden;
-            color: var(--text);
-            font: 720 clamp(.92rem, 1.04vw, 1.05rem)/1.05 var(--font-display);
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .track-meta p {
-            overflow: hidden;
-            margin: 0;
-            color: var(--text-faint);
-            font: 600 .52rem/1.18 var(--font-mono);
-            letter-spacing: .1em;
-            text-overflow: ellipsis;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .controls {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            justify-content: flex-start;
-        }
-
-        .player-button {
-            display: grid;
-            place-items: center;
-            width: 28px;
-            height: 28px;
-            border: 1px solid rgba(237,209,162,.12);
-            border-radius: 999px;
-            background: rgba(255,255,255,.018);
-            color: var(--text-soft);
-            cursor: pointer;
-        }
-
-        .player-button.primary {
-            width: 34px;
-            height: 34px;
-            color: var(--text);
-            border-color: var(--edge-mid);
-            background: rgba(207,160,92,.08);
-        }
-
-        .player-button.active {
-            color: var(--amber);
-            border-color: var(--amber-soft);
-        }
-
-        .player-button:hover,
-        .player-button:focus-visible {
-            color: var(--text);
-            border-color: var(--edge-hot);
-            outline: none;
-        }
-
-        .progress-line {
-            grid-column: 2;
-            grid-row: 3;
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
-            gap: 8px;
-            align-items: center;
-            color: var(--text-faint);
-            font: 600 .55rem/1 var(--font-mono);
-        }
-
-        .progress-line input,
-        .volume-line input {
-            width: 100%;
-            accent-color: var(--amber);
-        }
-
-        .lyrics-window {
-            grid-column: 2;
-            grid-row: 2;
-            min-height: 38px;
-            max-height: 58px;
-            overflow: auto;
-            padding-right: 4px;
-            mask-image: linear-gradient(180deg, transparent, black 18%, black 80%, transparent);
-            scrollbar-width: thin;
-        }
-
-        .lyrics-window ol {
-            margin: 0;
-            padding: 4px 0;
-            list-style: none;
-        }
-
-        .lyrics-window li {
-            color: var(--text-ghost);
-            font-size: .7rem;
-            line-height: 1.5;
-            transition: color var(--duration) var(--ease), transform var(--duration) var(--ease);
-        }
-
-        .lyrics-window li.active {
-            color: var(--text);
-            transform: translateX(5px);
-        }
-
-        .volume-line {
-            grid-column: 2;
-            grid-row: 4;
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
-            gap: 8px;
-            align-items: center;
-            color: var(--text-faint);
-            font: 600 .52rem/1 var(--font-mono);
-            letter-spacing: .08em;
-        }
-
-        .feedback {
-            grid-area: status;
-            padding: 14px;
-            display: grid;
-            align-content: center;
-            gap: 8px;
-        }
-
-        .feedback strong {
-            color: var(--text);
-            font: 720 1rem/1.1 var(--font-display);
-        }
-
-        .feedback p {
-            margin: 0;
-            max-width: 44ch;
-            color: var(--text-faint);
-            font-size: .76rem;
-            line-height: 1.55;
-        }
-
-        .module-nav {
-            grid-area: nav;
-            display: grid;
-            gap: 10px;
-            padding: 14px;
-        }
-
-        .nav-track {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 7px;
-            min-height: 0;
-        }
-
-        .nav-button {
-            appearance: none;
-            position: relative;
-            display: grid;
-            align-content: center;
-            justify-items: start;
-            gap: 5px;
-            min-height: 0;
-            padding: 10px;
-            border: 0;
-            border-left: 1px solid rgba(237,209,162,.1);
-            background: transparent;
-            color: var(--text-faint);
-            cursor: pointer;
-            overflow: hidden;
-            transition: color var(--duration) var(--ease), background var(--duration) var(--ease), transform var(--duration) var(--ease);
-        }
-
-        .nav-button::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 8px;
-            width: 1px;
-            height: 22px;
-            background: var(--amber-soft);
-            transform: scaleY(0);
-            transform-origin: top;
-            transition: transform var(--duration) var(--ease);
-        }
-
-        .nav-button:hover,
-        .nav-button:focus-visible {
-            color: var(--text);
-            background: rgba(255,255,255,.018);
-            outline: none;
-        }
-
-        .nav-button:focus-visible,
-        .copy-button:focus-visible,
-        .player-button:focus-visible,
-        .icon-button:focus-visible {
-            box-shadow: 0 0 0 2px rgba(207,160,92,.28);
-        }
-
-        .nav-button[aria-current="page"] {
-            color: var(--text);
-            background:
-                linear-gradient(180deg, rgba(207,160,92,.08), transparent),
-                rgba(255,255,255,.02);
-        }
-
-        .nav-button[aria-current="page"]::before {
-            transform: scaleY(1);
-        }
-
-        .nav-button svg {
-            opacity: .78;
-        }
-
-        .nav-index {
-            color: var(--amber);
-            font: 700 .55rem/1 var(--font-mono);
-            letter-spacing: .12em;
-        }
-
-        .nav-label {
-            font: 760 .88rem/1.05 var(--font-cn);
-        }
-
-        .nav-sub {
-            color: var(--text-ghost);
-            font: 600 .48rem/1 var(--font-mono);
-            letter-spacing: .14em;
-            text-transform: uppercase;
-        }
-
-        .sr-live {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip: rect(0 0 0 0);
-            white-space: nowrap;
-        }
-
-        @keyframes slowSpin {
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes markBreath {
-            0%, 100% { opacity: .72; transform: rotate(0deg) scale(.98); }
-            50% { opacity: 1; transform: rotate(3deg) scale(1.02); }
-        }
-
-        @keyframes viewIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 1ms !important;
-                animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important;
-                transition-duration: 1ms !important;
-            }
-        }
-
-        @media (max-width: 1180px) {
-            body {
-                overflow: auto;
-            }
-
-            .archive-shell {
-                height: auto;
-                min-height: 100vh;
-                grid-template-rows: auto auto auto;
-            }
-
-            .about-layout,
-            .works-layout,
-            .hobby-layout,
-            .music-layout,
-            .contact-layout,
-            .lower-deck {
-                grid-template-columns: 1fr;
-                grid-template-areas: none;
-            }
-
-            .player,
-            .feedback,
-            .module-nav {
-                grid-area: auto;
-            }
-
-            .habit-stack {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 720px) {
-            .archive-shell {
-                padding: 12px;
-                gap: 12px;
-                padding-bottom: 96px;
-            }
-
-            .topbar,
-            .stage-head {
-                grid-template-columns: 1fr;
-            }
-
-            .top-tools {
-                justify-content: space-between;
-            }
-
-            .stage-body {
-                padding: 18px;
-            }
-
-            .hero-title,
-            .section-meta h1 {
-                font-size: clamp(2rem, 12vw, 3.4rem);
-            }
-
-            .portrait-frame {
-                min-height: 220px;
-            }
-
-            .nav-track {
-                position: fixed;
-                z-index: 30;
-                left: 12px;
-                right: 12px;
-                bottom: 12px;
-                grid-template-columns: repeat(5, 1fr);
-                padding: 8px;
-                border: 1px solid var(--edge);
-                border-radius: var(--radius-md);
-                background: rgba(10, 9, 8, .92);
-                backdrop-filter: blur(12px);
-            }
-
-            .nav-button {
-                min-height: 50px;
-                align-content: center;
-                justify-items: center;
-                padding: 8px 4px;
-                border-left: 0;
-            }
-
-            .nav-button svg,
-            .nav-sub {
-                display: none;
-            }
-
-            .player {
-                grid-template-columns: 64px minmax(0, 1fr);
-            }
-
-            .lyrics-window {
-                max-height: 64px;
-            }
-        }
-    </style>
+    <meta name="theme-color" content="#101617">
+    <link rel="stylesheet" href="assets/archive.css">
 </head>
 <body>
-    <main class="archive-shell" id="archive-shell" data-section="about">
-        <div class="orbit" aria-hidden="true"></div>
-
-        <header class="topbar">
-            <a class="brand" href="index.html" aria-label="返回进入界面">
-                <svg viewBox="0 0 96 96" aria-hidden="true">
-                    <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M48 9c13 15 22 23 33 25-8 11-17 17-28 19 8 7 14 16 19 28-13-4-23-10-30-19-7 9-17 15-30 19 5-12 11-21 19-28-11-2-20-8-28-19 11-2 20-10 33-25 3 8 6 15 12 21 6-6 9-13 12-21Z"/>
-                    <path fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".5" d="M48 22v49M28 37c9 6 15 8 20 8s11-2 20-8"/>
-                    <circle cx="48" cy="48" r="3.5" fill="currentColor"/>
-                </svg>
-                <span class="brand-copy">
-                    <strong>Wisteria Wilson</strong>
-                    <span>Personal Archive Terminal</span>
-                </span>
-            </a>
-
-            <div class="top-tools" aria-label="全局状态">
-                <div class="readout">
-                    <span id="section-readout">Archive 01</span>
-                    <span id="clock-readout">--:--</span>
-                    <span id="track-readout">Track 01 / 04</span>
-                </div>
-                <button class="icon-button" id="top-sound-toggle" type="button" aria-label="切换静音" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8c1 1 1.5 2.4 1.5 4S17 15 16 16"/></svg>
-                </button>
-            </div>
-        </header>
+    <main class="archive-shell boot-await" id="archive-shell" data-section="about">
+        <div class="archive-grid" aria-hidden="true"></div>
+        <a class="archive-home" href="index.html" aria-label="返回登录页" title="返回登录页">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+        </a>
 
         <section class="stage" aria-live="polite">
             <article class="stage-card" id="stage-card">
@@ -1153,124 +23,72 @@
                         <span class="label" id="section-label">About / Identity</span>
                         <h1 id="section-title">Personal Dossier</h1>
                     </div>
-                    <div class="section-status" id="section-status">Current Section</div>
                 </header>
-                <div class="stage-body">
+                <div class="stage-body" tabindex="0" aria-label="当前章节内容">
                     <div class="view-panel" id="view-panel"></div>
                 </div>
             </article>
         </section>
 
-        <footer class="lower-deck">
-            <section class="player" aria-label="音乐播放器">
-                <div class="cover" id="cover-art" aria-hidden="true"></div>
-                <div class="track-meta">
-                    <div>
-                        <span class="label">Now Playing</span>
-                        <h2 id="track-title">Amber Room Tone</h2>
-                        <p id="track-artist">Wisteria Archive Ensemble</p>
-                    </div>
-                    <div class="controls">
-                        <button class="player-button" id="shuffle-button" type="button" aria-label="随机播放" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 17h3c3 0 5-10 10-10h4"/><path d="M16 21h5v-5"/><path d="M4 7h3c1.5 0 2.7 1.1 3.8 2.7"/></svg>
-                        </button>
-                        <button class="player-button" id="prev-button" type="button" aria-label="上一首">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12"/><path d="m18 6-8 6 8 6V6Z"/></svg>
-                        </button>
-                        <button class="player-button primary" id="play-button" type="button" aria-label="播放">
-                            <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7-11-7Z"/></svg>
-                        </button>
-                        <button class="player-button" id="next-button" type="button" aria-label="下一首">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12"/><path d="m6 6 8 6-8 6V6Z"/></svg>
-                        </button>
-                        <button class="player-button" id="loop-button" type="button" aria-label="循环模式" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="lyrics-window" id="lyrics-window" tabindex="0" aria-label="歌词">
-                    <ol id="lyrics-list"></ol>
-                </div>
-
-                <label class="progress-line">
-                    <span id="current-time">00:00</span>
-                    <input id="progress-control" type="range" min="0" max="1000" value="0" aria-label="播放进度">
-                    <span id="duration-time">00:00</span>
-                </label>
-
-                <label class="volume-line">
-                    <span>Vol</span>
-                    <input id="volume-control" type="range" min="0" max="100" value="34" aria-label="音量">
-                    <span id="volume-value">34</span>
-                </label>
-            </section>
-
-            <section class="feedback" aria-label="全局状态">
-                <span class="label">Current Section</span>
-                <strong id="feedback-title">About / Personal Dossier</strong>
-                <p id="feedback-text">主舞台显示当前章节内容。左下角播放器保持可用，右下角章节索引用于切换页面。</p>
-                <div class="sr-live" id="live-region" aria-live="polite"></div>
-            </section>
-
-            <nav class="module-nav" aria-labelledby="nav-title">
-                <span class="label" id="nav-title">Navigation Modules</span>
-                <div class="nav-track" role="tablist" aria-label="页面章节">
-                    <button class="nav-button" type="button" role="tab" data-section="about" aria-current="page" aria-selected="true">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l8-3 8 3v14l-8 3-8-3Z"/><path d="M8 10h8M8 14h5"/></svg>
-                        <span class="nav-index">01</span><span class="nav-label">档案</span><span class="nav-sub">About</span>
-                    </button>
-                    <button class="nav-button" type="button" role="tab" data-section="works" aria-selected="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3"/><path d="M8 12h8"/></svg>
-                        <span class="nav-index">02</span><span class="nav-label">作品</span><span class="nav-sub">Works</span>
-                    </button>
-                    <button class="nav-button" type="button" role="tab" data-section="hobbies" aria-selected="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M4 12h16"/><path d="M7 7c4-4 6-4 10 0"/><path d="M7 17c4 4 6 4 10 0"/></svg>
-                        <span class="nav-index">03</span><span class="nav-label">兴趣</span><span class="nav-sub">Hobbies</span>
-                    </button>
-                    <button class="nav-button" type="button" role="tab" data-section="music" aria-selected="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
-                        <span class="nav-index">04</span><span class="nav-label">音乐</span><span class="nav-sub">Music</span>
-                    </button>
-                    <button class="nav-button" type="button" role="tab" data-section="contact" aria-selected="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
-                        <span class="nav-index">05</span><span class="nav-label">联系</span><span class="nav-sub">Contact</span>
-                    </button>
-                </div>
-            </nav>
-        </footer>
+        <div class="sr-live" id="live-region" role="status"></div>
+        <nav class="chapter-controls" aria-label="章节翻页">
+            <button class="chapter-step chapter-next" id="chapter-next" type="button">
+                <span id="chapter-next-label">LEARN MORE</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>
+            </button>
+            <button class="chapter-step chapter-back" id="chapter-back" type="button" aria-label="上一章" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"/></svg>
+            </button>
+        </nav>
+        <span class="chapter-pagination" id="chapter-pagination" aria-hidden="true">01 / 05</span>
     </main>
 
-    <audio id="audio-core" preload="metadata"></audio>
+    <dialog class="collection-player" id="collection-player" aria-labelledby="collection-player-title">
+        <div class="collection-player-heading">
+            <h2 id="collection-player-title"></h2>
+            <form method="dialog"><button type="submit" autofocus>关闭</button></form>
+        </div>
+        <div id="collection-player-frame"></div>
+        <p>如果外链无法播放，请<a id="collection-player-link" target="_blank" rel="noopener noreferrer">打开网易云音乐</a>。</p>
+    </dialog>
 
     <script>
         const sections = {
             about: {
                 number: "01",
                 label: "About / Identity",
-                title: "Personal Dossier",
+                title: "Personal Archive",
                 status: "Archive 01",
-                feedback: ["About / Personal Dossier", "介绍身份、方向和当前状态。这里是整个个人档案终端的入口。"],
+                feedback: ["About / Personal Dossier", "Wisteria Wilson 是我的代号；真实身份是武汉大学网络空间安全专业 2023级本科生黄嘉兴。"],
                 render() {
                     return `
                         <div class="about-layout">
                             <div class="intro-copy">
-                                <span class="kicker">Identity Layer</span>
-                                <h2 class="hero-title">个人档案</h2>
-                                <p class="lead">你好，我是 Wisteria Wilson。这里可以写你的身份、学习方向、作品类型和表达风格，让访客先理解你是谁，以及你正在形成怎样的个人系统。</p>
-                                <div class="tag-row">
-                                    <span class="tag">Creator / Learner</span>
-                                    <span class="tag">Creative Console Builder</span>
-                                    <span class="tag">Asia/Shanghai</span>
-                                    <span class="tag">Status: Updating</span>
-                                </div>
+                                <span class="kicker">Huang Jiaxing / 武汉大学</span>
+                                <h2 class="hero-title">Wisteria Wilson</h2>
+                                <p class="lead">Wisteria Wilson 是我的代号，真实姓名黄嘉兴。现为武汉大学网络空间安全专业 2023级本科生，当前主要关注深度学习、机器学习、大语言模型与 AI 安全，希望把工程实现、研究阅读和个人表达整理成一个持续更新的档案系统。</p>
                             </div>
-                            <figure class="portrait-frame" aria-label="抽象档案照片占位">
-                                <div class="portrait-core"></div>
-                                <figcaption class="metadata">
-                                    <span>No. WW-051</span><span>Local Archive</span><span>Open Profile</span>
-                                </figcaption>
-                            </figure>
+                            <aside class="profile-rack" aria-label="技能与经历摘要">
+                                <div class="avatar-card">
+                                    <figure class="avatar-orb">
+                                        <img src="assets/wisteria-avatar.jpg" alt="Wisteria Wilson 头像">
+                                    </figure>
+                                    <div class="avatar-caption">
+                                        <span>PROFILE / 01</span>
+                                        <strong>黄嘉兴</strong>
+                                    </div>
+                                </div>
+                                <div class="skill-rack">
+                                    <div class="skill-token"><strong>C</strong><span>systems</span></div>
+                                    <div class="skill-token"><strong>Python</strong><span>ml / scripting</span></div>
+                                    <div class="skill-token"><strong>Linux</strong><span>security lab</span></div>
+                                </div>
+                                <div class="credential-glance">
+                                    <div class="credential-mini"><strong>全国大学生人工智能安全竞赛一等奖</strong><span>competition / national</span></div>
+                                    <div class="credential-mini"><strong>NLPCC 2026 一作</strong><span>publication / first author</span></div>
+                                    <div class="credential-mini"><strong>武汉大学优秀学生及奖学金</strong><span>honor / scholarship</span></div>
+                                </div>
+                            </aside>
                         </div>`;
                 }
             },
@@ -1279,7 +97,7 @@
                 label: "Works / Portfolio",
                 title: "Selected Works",
                 status: "Project Index",
-                feedback: ["Works / Selected Projects", "项目以档案列表展示，当前项目占据主视觉，其余项目作为索引。"],
+                feedback: ["Works / Selected Projects", "这里同时收录作品、竞赛奖项、论文产出与交流经历，作为完整履历档案索引。"],
                 render() {
                     return `
                         <div class="works-layout">
@@ -1287,9 +105,6 @@
                                 <span class="kicker" id="featured-kicker">2026 / Web</span>
                                 <h2 id="featured-title">Personal Archive Site</h2>
                                 <p id="featured-desc">一个游戏标题界面与科幻档案终端结合的个人介绍网站，用于展示作品、兴趣、音乐和联系方式。</p>
-                                <div class="tag-row" id="featured-tags">
-                                    <span class="project-chip">HTML</span><span class="project-chip">CSS Grid</span><span class="project-chip">Vanilla JS</span>
-                                </div>
                             </article>
                             <div class="project-index" aria-label="项目索引">
                                 ${projectData.map((project, index) => `
@@ -1308,27 +123,24 @@
                 label: "Hobbies / Signals",
                 title: "Interest Map",
                 status: "Signal Scan",
-                feedback: ["Hobbies / Personal Signals", "兴趣通过坐标、时间分配和收藏片段呈现，而不是普通列表。"],
+                feedback: ["Hobbies / Personal Signals", "写作、阅读与设计构成个人表达系统，也为研究和工程实践提供长期输入。"],
                 render() {
                     return `
                         <div class="hobby-layout">
-                            <div class="interest-map" aria-label="兴趣坐标图">
-                                <span class="interest-node" style="left: 50%; top: 18%;">Games</span>
-                                <span class="interest-node" style="left: 76%; top: 52%;">Films</span>
-                                <span class="interest-node" style="left: 34%; top: 70%;">Reading</span>
-                                <span class="interest-node" style="left: 52%; top: 48%;">Design</span>
+                            <div class="intro-copy">
+                                <span class="kicker">Writing / Reading / Design</span>
+                                <h2 class="hero-title">写作、阅读与设计</h2>
                             </div>
                             <div class="habit-stack">
                                 ${[
-                                    ["游戏与世界观", "72%", "关注叙事结构、界面语言和系统设计。"],
-                                    ["阅读 / 电影", "58%", "收集能改变表达方式的段落、镜头和气氛。"],
-                                    ["小型网页实验", "64%", "把想法做成可以交互的界面。"],
-                                    ["音乐整理", "46%", "用歌单记录阶段性的情绪和记忆。"]
+                                    ["写作", "01", "用文字整理想法、观察和阶段性问题，把模糊的直觉变成可复用的表达。"],
+                                    ["阅读", "02", "持续输入技术、文学与设计相关内容，为研究判断和审美系统提供材料。"],
+                                    ["设计", "03", "关注界面秩序、视觉叙事和交互反馈，让信息呈现更有结构。"],
+                                    ["研究兴趣", "04", "围绕深度学习、机器学习、大语言模型与 AI 安全积累长期问题意识。"]
                                 ].map(([name, value, text]) => `
                                     <div class="habit-item">
                                         <strong>${name}</strong><span class="label">${value}</span>
                                         <p>${text}</p>
-                                        <div class="habit-bar"><i style="--value:${value}"></i></div>
                                     </div>
                                 `).join("")}
                             </div>
@@ -1337,27 +149,36 @@
             },
             music: {
                 number: "04",
-                label: "Music / Listening Archive",
-                title: "Sound Memory",
-                status: "Playlist View",
-                feedback: ["Music / Sound Memory", "主舞台展示音乐偏好，左下角播放器保持实际播放和歌词显示。"],
+                label: "Arts / Collection",
+                title: "Arts Collection",
                 render() {
                     return `
                         <div class="music-layout">
                             <div class="intro-copy">
-                                <span class="kicker">Listening Mode</span>
-                                <h2 class="hero-title">音乐收藏</h2>
-                                <p class="lead">这里适合放常听风格、推荐专辑、循环单曲和不同状态下的声音偏好。播放器使用本地预设音轨和 LRC 歌词数据。</p>
-                                <div class="tag-row">
-                                    <span class="tag">Ambient</span><span class="tag">Game OST</span><span class="tag">Post-rock</span><span class="tag">Night Loop</span>
+                                <span class="kicker">Literature / Music / Film</span>
+                                <h2 class="hero-title">文艺收藏</h2>
+                            </div>
+                            <section class="collection" aria-label="文艺收藏目录">
+                                <div class="collection-stack">
+                                    <button class="collection-arrow" type="button" data-collection-step="-1" aria-label="上一类作品" aria-controls="collection-page">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+                                    </button>
+                                    <article class="collection-page" id="collection-page" aria-live="polite">
+                                        ${renderCollectionPage(0)}
+                                    </article>
+                                    <button class="collection-arrow" type="button" data-collection-step="1" aria-label="下一类作品" aria-controls="collection-page">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                    </button>
                                 </div>
-                            </div>
-                            <div class="mood-grid">
-                                <article class="mood-card"><strong>Deep Work</strong><p>低频、重复、没有强烈鼓点，适合写代码和整理笔记。</p></article>
-                                <article class="mood-card"><strong>Night Walk</strong><p>带一点雾感和距离感，适合晚上散步或构思故事。</p></article>
-                                <article class="mood-card"><strong>Memory Room</strong><p>偏旧胶片、慢速旋律，和进入页的沙尘背景保持同一气质。</p></article>
-                                <article class="mood-card"><strong>Signal Ready</strong><p>更接近终端启动声，用于联系和公开入口模块。</p></article>
-                            </div>
+                                <div class="collection-dial">
+                                    <svg class="collection-arc" viewBox="0 0 56 154" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M43 18Q-17 77 43 136"/>
+                                    </svg>
+                                    <ol aria-label="收藏分类">
+                                        ${collectionThemes.map(([name], index) => `<li${index === 0 ? ' aria-current="true"' : ""}>${name}</li>`).join("")}
+                                    </ol>
+                                </div>
+                            </section>
                         </div>`;
                 }
             },
@@ -1366,25 +187,23 @@
                 label: "Contact / Open Channels",
                 title: "Contact Routes",
                 status: "Connection Available",
-                feedback: ["Contact / Open Channels", "联系方式以可信、简洁的路线呈现，按钮支持复制反馈。"],
+                feedback: ["Contact / Open Channels", "可通过学校邮箱或个人邮箱联系，按钮支持一键复制。"],
                 render() {
                     return `
                         <div class="contact-layout">
                             <div class="intro-copy">
                                 <span class="kicker">Open Channel</span>
                                 <h2 class="hero-title">联系入口</h2>
-                                <p class="lead">这里放可以找到你的地方：邮箱、GitHub、个人主页或其他愿意公开的平台。先保留占位内容，之后可以替换为真实链接。</p>
-                                <div class="tag-row">
-                                    <span class="contact-tag">Available for collaboration</span>
-                                    <span class="contact-tag">Response async</span>
-                                </div>
+                                <p class="lead">欢迎通过邮箱/QQ/微信/B站等方式联系我，尤其是深度学习、个人写作与艺术作品相关的话题。</p>
                             </div>
                             <div class="contact-list">
                                 ${contactData.map((item) => `
-                                    <button class="copy-button" type="button" data-copy="${item.value}">
-                                        <span><strong>${item.label}</strong><br><code>${item.value}</code></span>
-                                        <span class="label">Copy</span>
-                                    </button>
+                                    <div class="contact-row">
+                                        <button class="copy-button" type="button" data-copy="${item.values.join("\n")}" aria-label="复制 ${item.label}">
+                                            <span><strong>${item.label}</strong>${item.values.map(value => `<code>${value}</code>`).join("")}</span>
+                                            <span class="label copy-action" aria-hidden="true">Copy</span>
+                                        </button>
+                                    </div>
                                 `).join("")}
                             </div>
                         </div>`;
@@ -1393,271 +212,332 @@
         };
 
         const projectData = [
-            { title: "Personal Archive Site", year: "2026", status: "Live Draft", desc: "一个游戏标题界面与科幻档案终端结合的个人介绍网站，用于展示作品、兴趣、音乐和联系方式。", tags: ["HTML", "CSS Grid", "Vanilla JS"] },
-            { title: "Course Project Index", year: "2025", status: "Curating", desc: "用于整理课程实验、可视化作业和小型研究记录的项目索引。", tags: ["Research", "Visualization", "Notes"] },
-            { title: "Music Memory Shelf", year: "2026", status: "Prototype", desc: "把歌曲、歌词和阶段性情绪组织成可浏览的私人声音档案。", tags: ["Audio", "LRC", "Interaction"] }
+            { title: "Personal Archive Site", year: "2026", status: "Live Draft", desc: "一个游戏标题界面与科幻档案终端结合的个人介绍网站，用于展示作品、兴趣、音乐和联系方式。" },
+            { title: "AI Security Competitions", year: "2024-2026", status: "Awarded", desc: "全国大学生人工智能安全竞赛一等奖；DataCon 大数据安全分析竞赛省级三等奖；全国大学生计算机设计大赛省级一等奖；“华中杯”数据建模挑战赛省级三等奖。" },
+            { title: "Research Publications", year: "2026", status: "Published / Accepted", desc: "NLPCC 2026 一作；《信息安全学报》三作。研究兴趣集中在深度学习、机器学习、大语言模型与 AI 安全。" },
+            { title: "Honors & Exchange", year: "2023-2026", status: "Selected", desc: "武汉大学优秀学生及奖学金；iCam 剑桥大学研学交流项目；INFOCOM 国际网络安全论坛优秀成员。" },
+            { title: "Learning & Design Shelf", year: "2026", status: "Prototype", desc: "把课程学习、写作片段、阅读笔记和界面设计实验组织成可浏览的个人档案。" }
         ];
+
+        const literature = [
+            { title: "海伯利安", author: "丹·西蒙斯", english: "Hyperion", cover: "hyperion.jpg" },
+            { title: "这里没有逆模因部", author: "qntm", english: "There Is No Antimemetics Division", cover: "antimemetics.jpg" },
+            { title: "局外人", author: "阿尔贝·加缪", english: "The Stranger", cover: "the-stranger.jpg" },
+            { title: "野鸢尾", author: "露易丝·格丽克", english: "The Wild Iris", cover: "the-wild-iris.jpg" }
+        ];
+
+        const music = [
+            { title: "Tears in the Rain", author: "Hans Zimmer / Benjamin Wallfisch", detail: "Blade Runner 2049 · 原声带", cover: "tears-in-the-rain.jpg", song: 509781623 },
+            { title: "In Hell We Live, Lament", author: "Mili feat. KIHOW", detail: "Limbus Company · 单曲", cover: "in-hell-we-live-lament.jpg", song: 1900488879 },
+            { title: "Legends Never Die", author: "League of Legends / Against the Current", detail: "2017 英雄联盟全球总决赛主题曲", cover: "legends-never-die.jpg", song: 506196018 },
+            { title: "Blue Dragon", author: "泽野弘之", detail: "Team Medical Dragon ·《医龙》原声带", cover: "blue-dragon.jpg", song: 501787 }
+        ];
+
+        const films = [
+            { title: "银翼杀手", author: "雷德利·斯科特 · 1982", english: "Blade Runner", cover: "blade-runner.jpg" },
+            { title: "银翼杀手2049", author: "丹尼斯·维伦纽瓦 · 2017", english: "Blade Runner 2049", cover: "blade-runner-2049.jpg" },
+            { title: "我不是药神", author: "文牧野 · 2018", english: "Dying to Survive", cover: "dying-to-survive.jpg" },
+            { title: "潜伏者", author: "安德烈·塔可夫斯基 · 1979", english: "Stalker", cover: "stalker.jpg" }
+        ];
+
+        const collectionThemes = [
+            ["文学作品", literature, "book-covers", "英文版封面"],
+            ["音乐作品", music, "collection-covers", "专辑封面"],
+            ["电影作品", films, "collection-covers", "电影海报"]
+        ];
+
+        function renderCollectionPage(index) {
+            const [name, entries, directory, imageLabel] = collectionThemes[index];
+            return `
+                <span class="collection-number">${String(index + 1).padStart(2, "0")} / ${String(collectionThemes.length).padStart(2, "0")}</span>
+                <h3>${name}</h3>
+                <ul class="collection-list">
+                    ${entries.map(entry => `
+                        <li class="collection-entry${entry.song ? " collection-track" : ""}">
+                            <img src="assets/${directory}/${entry.cover}" width="40" height="60" alt="《${entry.title}》${imageLabel}" decoding="async">
+                            <div class="collection-info">
+                                ${entry.song ? `<strong lang="en">${entry.title}</strong>` : `<strong>《${entry.title}》</strong>`}
+                                <span>${entry.author}</span>
+                                ${entry.english ? `<span class="collection-detail" lang="en">${entry.english}</span>` : `<span class="collection-detail">${entry.detail}</span>`}
+                            </div>
+                            ${entry.song ? `<button class="collection-play" type="button" data-song="${entry.song}" aria-label="播放 ${entry.title}（网易云音乐）" title="网易云音乐">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>
+                            </button>` : ""}
+                        </li>`).join("")}
+                </ul>`;
+        }
+
+        const playerDialog = document.querySelector("#collection-player");
+        const playerFrame = document.querySelector("#collection-player-frame");
+        playerDialog.addEventListener("close", () => playerFrame.replaceChildren());
+
+        function openCollectionPlayer(track) {
+            document.querySelector("#collection-player-title").textContent = track.title;
+            document.querySelector("#collection-player-link").href = `https://music.163.com/song?id=${track.song}`;
+            const frame = document.createElement("iframe");
+            frame.title = `${track.title} · 网易云音乐`;
+            frame.src = `https://music.163.com/outchain/player?type=2&id=${track.song}&auto=0&height=66`;
+            playerFrame.replaceChildren(frame);
+            playerDialog.showModal();
+        }
 
         const contactData = [
-            { label: "Email", value: "your.email@example.com" },
-            { label: "GitHub", value: "https://github.com/WisteriaWilson" },
-            { label: "Personal Site", value: "https://wisteriawilson.github.io" }
+            { label: "Personal Email", values: ["jiaxhuang1101@gmail.com", "jiaxhuang@whu.edu.cn"] },
+            { label: "QQ / WeChat", values: ["1506944865 / WisteriaWilson"] },
+            { label: "GitHub", values: ["https://github.com/WisteriaWilson"] },
+            { label: "Bilibili Channel", values: ["Watcher_Wilson"] }
         ];
-
-        const tracks = [
-            {
-                title: "Amber Room Tone",
-                artist: "Wisteria Archive Ensemble",
-                src: "assets/audio/amber-room-tone.wav",
-                lrc: `[00:00.00]Amber field initializing\n[00:06.00]Light falls across the archive floor\n[00:12.00]A quiet signal waits under the dust\n[00:20.00]Every file remembers a different weather\n[00:28.00]Stay here until the room becomes clear`
-            },
-            {
-                title: "Archive Pulse",
-                artist: "Local Memory Unit",
-                src: "assets/audio/archive-pulse.wav",
-                lrc: `[00:00.00]Index pulse detected\n[00:05.00]Project files align in the dark\n[00:11.00]Small machines keep careful time\n[00:18.00]Drafts become maps when the signal returns\n[00:27.00]The next door opens without noise`
-            },
-            {
-                title: "Rain Memory",
-                artist: "Wisteria Archive Ensemble",
-                src: "assets/audio/rain-memory.wav",
-                lrc: `[00:00.00]Just like tears in the rain\n[00:07.00]A distant figure crosses the orange field\n[00:15.00]The horizon keeps its own archive\n[00:23.00]Names dissolve, but the weather remains\n[00:32.00]Memory playback continues`
-            },
-            {
-                title: "Open Channel",
-                artist: "Signal Desk",
-                src: "assets/audio/open-channel.wav",
-                lrc: `[00:00.00]Open channel standing by\n[00:05.00]Coordinates verified\n[00:11.00]Public contact remains available\n[00:19.00]Leave a message at the edge of the system\n[00:27.00]Connection available`
-            }
-        ];
-
-        const icons = {
-            play: `<path d="M8 5v14l11-7-11-7Z"/>`,
-            pause: `<path d="M8 5v14"/><path d="M16 5v14"/>`
-        };
 
         const elements = {
             shell: document.getElementById("archive-shell"),
+            stageCard: document.getElementById("stage-card"),
+            stageBody: document.querySelector(".stage-body"),
             number: document.getElementById("section-number"),
             label: document.getElementById("section-label"),
             title: document.getElementById("section-title"),
-            status: document.getElementById("section-status"),
             view: document.getElementById("view-panel"),
-            feedbackTitle: document.getElementById("feedback-title"),
-            feedbackText: document.getElementById("feedback-text"),
-            sectionReadout: document.getElementById("section-readout"),
-            clock: document.getElementById("clock-readout"),
-            trackReadout: document.getElementById("track-readout"),
-            live: document.getElementById("live-region"),
-            audio: document.getElementById("audio-core"),
-            cover: document.getElementById("cover-art"),
-            trackTitle: document.getElementById("track-title"),
-            trackArtist: document.getElementById("track-artist"),
-            playButton: document.getElementById("play-button"),
-            playIcon: document.getElementById("play-icon"),
-            prevButton: document.getElementById("prev-button"),
-            nextButton: document.getElementById("next-button"),
-            loopButton: document.getElementById("loop-button"),
-            shuffleButton: document.getElementById("shuffle-button"),
-            topSoundToggle: document.getElementById("top-sound-toggle"),
-            progress: document.getElementById("progress-control"),
-            currentTime: document.getElementById("current-time"),
-            duration: document.getElementById("duration-time"),
-            volume: document.getElementById("volume-control"),
-            volumeValue: document.getElementById("volume-value"),
-            lyricsWindow: document.getElementById("lyrics-window"),
-            lyricsList: document.getElementById("lyrics-list")
+            live: document.getElementById("live-region")
         };
 
-        const navButtons = Array.from(document.querySelectorAll(".nav-button"));
-        const storage = {
-            track: "wisteria.player.track",
-            time: "wisteria.player.time",
-            volume: "wisteria.audio.volume",
-            muted: "wisteria.audio.muted",
-            loop: "wisteria.player.loop",
-            shuffle: "wisteria.player.shuffle"
-        };
-
+        const chapterNext = document.getElementById("chapter-next");
+        const chapterBack = document.getElementById("chapter-back");
+        const chapterLabel = document.getElementById("chapter-next-label");
+        const chapterPagination = document.getElementById("chapter-pagination");
+        const sectionOrder = ["about", "works", "hobbies", "music", "contact"];
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let projectAnimation;
         let currentSection = "about";
-        let trackIndex = Number.parseInt(localStorage.getItem(storage.track) || "0", 10);
-        trackIndex = Number.isFinite(trackIndex) ? Math.min(Math.max(trackIndex, 0), tracks.length - 1) : 0;
-        let currentLyrics = [];
-        let currentLyricIndex = -1;
-        let manualLyricsUntil = 0;
-        let isSeeking = false;
-        let loopMode = localStorage.getItem(storage.loop) || "all";
-        let shuffle = localStorage.getItem(storage.shuffle) === "true";
 
-        function formatTime(value) {
-            if (!Number.isFinite(value)) return "00:00";
-            const minutes = Math.floor(value / 60);
-            const seconds = Math.floor(value % 60);
-            return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        function prefersReducedMotion() {
+            return motionQuery.matches;
         }
 
-        function parseLrc(lrc) {
-            return String(lrc).split(/\r?\n/).map((line) => {
-                const match = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
-                if (!match) return null;
-                return {
-                    time: Number(match[1]) * 60 + Number(match[2]),
-                    text: match[3].trim()
-                };
-            }).filter(Boolean);
-        }
-
-        function renderLyrics() {
-            elements.lyricsList.innerHTML = currentLyrics.map((line, index) => `<li data-lyric="${index}">${line.text}</li>`).join("");
-            currentLyricIndex = -1;
-        }
-
-        function updateLyricHighlight() {
-            const time = elements.audio.currentTime;
-            let nextIndex = currentLyrics.findIndex((line, index) => {
-                const next = currentLyrics[index + 1];
-                return time >= line.time && (!next || time < next.time);
-            });
-            if (nextIndex < 0) nextIndex = 0;
-            if (nextIndex === currentLyricIndex) return;
-            currentLyricIndex = nextIndex;
-            const items = Array.from(elements.lyricsList.querySelectorAll("li"));
-            items.forEach((item, index) => item.classList.toggle("active", index === currentLyricIndex));
-            if (Date.now() > manualLyricsUntil && items[currentLyricIndex]) {
-                const target = items[currentLyricIndex];
-                const top = target.offsetTop - (elements.lyricsWindow.clientHeight / 2) + (target.offsetHeight / 2);
-                elements.lyricsWindow.scrollTo({
-                    top: Math.max(0, top),
-                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-                });
-            }
-        }
-
-        function loadTrack(index, restore = false) {
-            trackIndex = (index + tracks.length) % tracks.length;
-            const track = tracks[trackIndex];
-            elements.audio.src = track.src;
-            elements.trackTitle.textContent = track.title;
-            elements.trackArtist.textContent = track.artist;
-            elements.trackReadout.textContent = `Track ${String(trackIndex + 1).padStart(2, "0")} / ${String(tracks.length).padStart(2, "0")}`;
-            currentLyrics = parseLrc(track.lrc);
-            renderLyrics();
-            localStorage.setItem(storage.track, String(trackIndex));
-            if (restore) {
-                const savedTime = Number.parseFloat(localStorage.getItem(storage.time) || "0");
-                elements.audio.addEventListener("loadedmetadata", () => {
-                    if (Number.isFinite(savedTime) && savedTime < elements.audio.duration - 1) {
-                        elements.audio.currentTime = savedTime;
-                    }
-                }, { once: true });
-            }
-        }
-
-        function syncPlayerState() {
-            const duration = elements.audio.duration || 0;
-            if (!isSeeking && duration > 0) {
-                elements.progress.value = String(Math.round((elements.audio.currentTime / duration) * 1000));
-            }
-            elements.currentTime.textContent = formatTime(elements.audio.currentTime);
-            elements.duration.textContent = formatTime(duration);
-            elements.cover.classList.toggle("playing", !elements.audio.paused);
-            elements.playButton.setAttribute("aria-label", elements.audio.paused ? "播放" : "暂停");
-            elements.playIcon.innerHTML = elements.audio.paused ? icons.play : icons.pause;
-            localStorage.setItem(storage.time, String(Math.round(elements.audio.currentTime)));
-            updateLyricHighlight();
-        }
-
-        async function playAudio() {
-            try {
-                await elements.audio.play();
-            } catch (error) {
-                elements.live.textContent = "浏览器阻止了音频播放，请再次点击播放。";
-            }
-            syncPlayerState();
-        }
-
-        function pauseAudio() {
-            elements.audio.pause();
-            syncPlayerState();
-        }
-
-        function togglePlay() {
-            if (elements.audio.paused) {
-                playAudio();
-            } else {
-                pauseAudio();
-            }
-        }
-
-        function nextTrack(manual = true) {
-            const next = shuffle ? Math.floor(Math.random() * tracks.length) : trackIndex + 1;
-            loadTrack(next);
-            if (manual || !elements.audio.paused) playAudio();
-        }
-
-        function previousTrack() {
-            if (elements.audio.currentTime > 4) {
-                elements.audio.currentTime = 0;
-            } else {
-                loadTrack(trackIndex - 1);
-            }
-            playAudio();
-        }
-
-        function updateVolume() {
-            const value = Number(elements.volume.value) / 100;
-            elements.audio.volume = value;
-            elements.volumeValue.textContent = elements.volume.value;
-            localStorage.setItem(storage.volume, String(value));
-        }
-
-        function updateMuteUI() {
-            elements.topSoundToggle.setAttribute("aria-pressed", String(elements.audio.muted));
-            localStorage.setItem(storage.muted, String(elements.audio.muted));
-        }
-
-        function setSection(sectionId) {
+        function applySectionContent(sectionId) {
             const section = sections[sectionId];
             if (!section) return;
-            currentSection = sectionId;
             elements.shell.dataset.section = sectionId;
             elements.number.textContent = section.number;
             elements.label.textContent = section.label;
             elements.title.textContent = section.title;
-            elements.status.textContent = section.status;
             elements.view.innerHTML = section.render();
-            elements.feedbackTitle.textContent = section.feedback[0];
-            elements.feedbackText.textContent = section.feedback[1];
-            elements.sectionReadout.textContent = `Archive ${section.number}`;
             elements.live.textContent = `已切换到${section.title}`;
 
-            navButtons.forEach((button) => {
-                const active = button.dataset.section === sectionId;
-                if (active) {
-                    button.setAttribute("aria-current", "page");
-                } else {
-                    button.removeAttribute("aria-current");
-                }
-                button.setAttribute("aria-selected", String(active));
-            });
-
-            if (sectionId === "works") setupWorks();
+            if (sectionId === "works") {
+                setupWorks();
+            }
             if (sectionId === "contact") setupContact();
+            if (sectionId === "music") setupCollection();
+        }
+
+        function setupCollection() {
+            const collection = elements.view.querySelector(".collection");
+            const page = collection.querySelector("#collection-page");
+            const items = [...collection.querySelectorAll(".collection-dial li")];
+            let index = 0;
+            let animation;
+            page.addEventListener("click", event => {
+                const button = event.target.closest("[data-song]");
+                if (button) openCollectionPlayer(music.find(track => track.song === Number(button.dataset.song)));
+            });
+            collection.querySelectorAll("[data-collection-step]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const step = Number(button.dataset.collectionStep);
+                    index = (index + step + collectionThemes.length) % collectionThemes.length;
+                    page.innerHTML = renderCollectionPage(index);
+                    items.forEach((item, i) => {
+                        if (i === index) item.setAttribute("aria-current", "true");
+                        else item.removeAttribute("aria-current");
+                    });
+                    animation?.cancel();
+                    if (!prefersReducedMotion()) {
+                        animation = page.animate([
+                            { opacity: .35, transform: `translateY(${step * 12}px)` },
+                            { opacity: 1, transform: "translateY(0)" }
+                        ], { duration: 280, easing: "ease-out" });
+                    }
+                });
+            });
+        }
+
+        let chapterMoving = false;
+
+        const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+
+        function shuffleGlyphs(glyphs) {
+            for (let i = glyphs.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [glyphs[i], glyphs[j]] = [glyphs[j], glyphs[i]];
+            }
+        }
+
+        function flickerChapter(entering, leadIn = 0) {
+            const walker = document.createTreeWalker(elements.stageCard, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (node.data.trim() && !node.parentElement.closest(".section-meta .label, .copy-action")) nodes.push(node);
+            }
+            const stage = elements.stageCard;
+            const origin = stage.getBoundingClientRect();
+            const body = elements.stageBody.getBoundingClientRect();
+            const layer = document.createElement("div");
+            const bodyLayer = document.createElement("div");
+            layer.className = bodyLayer.className = "chapter-glyph-layer";
+            layer.setAttribute("aria-hidden", "true");
+            bodyLayer.style.clipPath = `inset(${body.top - origin.top}px 0 ${origin.bottom - body.bottom}px 0)`;
+            layer.append(bodyLayer);
+            const sources = new Set();
+            const glyphs = [];
+            const titles = [];
+            const range = document.createRange();
+            // Measure the intact text before hiding its paint, not its layout.
+            for (const node of nodes) {
+                const parent = node.parentElement;
+                const style = getComputedStyle(parent);
+                const target = elements.stageBody.contains(parent) ? bodyLayer : layer;
+                const chars = segmenter ? Array.from(segmenter.segment(node.data), item => item.segment) : Array.from(node.data);
+                const isTitle = entering && Boolean(parent.closest("h2"));
+                let offset = 0;
+                for (const char of chars) {
+                    range.setStart(node, offset);
+                    offset += char.length;
+                    if (/^\s+$/.test(char)) continue;
+                    range.setEnd(node, offset);
+                    const rect = range.getBoundingClientRect();
+                    if (!rect.width || !rect.height) continue;
+                    const glyph = document.createElement("span");
+                    glyph.className = "chapter-glyph";
+                    glyph.textContent = char;
+                    Object.assign(glyph.style, {
+                        left: `${rect.left - origin.left}px`,
+                        top: `${rect.top - origin.top}px`,
+                        width: `${rect.width}px`,
+                        height: `${rect.height}px`,
+                        fontFamily: style.fontFamily,
+                        fontSize: style.fontSize,
+                        fontWeight: style.fontWeight,
+                        fontStyle: style.fontStyle,
+                        lineHeight: `${rect.height}px`,
+                        textTransform: style.textTransform,
+                        color: style.color
+                    });
+                    target.append(glyph);
+                    (isTitle ? titles : glyphs).push(glyph);
+                    sources.add(parent);
+                }
+            }
+            sources.forEach(parent => parent.classList.add("glyph-source"));
+            stage.append(layer);
+            shuffleGlyphs(glyphs);
+            const frames = entering
+                ? [{ opacity: 0 }, { opacity: .78, offset: .28 }, { opacity: .42, offset: .47 }, { opacity: 1 }]
+                : [{ opacity: 1 }, { opacity: .32, offset: .4 }, { opacity: .58, offset: .59 }, { opacity: 0 }];
+            const animations = glyphs.map((glyph, index) => glyph.animate(frames, {
+                duration: entering ? 230 : 170,
+                delay: leadIn + index * (330 / Math.max(glyphs.length - 1, 1)),
+                fill: "both"
+            }));
+            // Attach each cursor pulse to a real glyph, including at line breaks.
+            const titleStep = Math.min(32, 550 / Math.max(titles.length, 1));
+            titles.forEach((glyph, index) => {
+                const cursor = document.createElement("span");
+                cursor.className = "print-cursor";
+                glyph.append(cursor);
+                const delay = leadIn + 65 + index * titleStep;
+                animations.push(glyph.animate([
+                    { opacity: 0, textShadow: "none" },
+                    { opacity: .65, textShadow: "2px 0 9px #aee9e4, -2px 0 5px #fff", offset: .15 },
+                    { opacity: .44, textShadow: "2px 0 4px #aee9e4", offset: .32 },
+                    { opacity: 1, textShadow: "none" }
+                ], { duration: 210, delay, fill: "both" }));
+                animations.push(cursor.animate(
+                    [{ opacity: 1 }, { opacity: .15, offset: .72 }, { opacity: 0 }],
+                    { duration: titleStep, delay: delay + 28 }
+                ));
+            });
+            const interrupt = () => animations.forEach(animation => animation.cancel());
+            const scrollTop = elements.stageBody.scrollTop;
+            const onScroll = () => {
+                if (elements.stageBody.scrollTop !== scrollTop) interrupt();
+            };
+            window.addEventListener("resize", interrupt);
+            elements.stageBody.addEventListener("scroll", onScroll, { passive: true });
+            return {
+                done: Promise.allSettled(animations.map(animation => animation.finished)),
+                clear() {
+                    window.removeEventListener("resize", interrupt);
+                    elements.stageBody.removeEventListener("scroll", onScroll);
+                    interrupt();
+                    sources.forEach(parent => parent.classList.remove("glyph-source"));
+                    layer.remove();
+                }
+            };
+        }
+
+        async function setSection(sectionId, { immediate = false, boot = false } = {}) {
+            const index = sectionOrder.indexOf(sectionId);
+            if (index < 0 || chapterMoving || (!immediate && currentSection === sectionId)) return;
+            const animated = !immediate && !prefersReducedMotion();
+            chapterMoving = true;
+            elements.stageCard.inert = true;
+            let exit;
+            let reveal;
+
+            try {
+                if (animated) {
+                    exit = flickerChapter(false);
+                    await exit.done;
+                }
+                exit?.clear();
+                exit = null;
+                currentSection = sectionId;
+                applySectionContent(sectionId);
+                elements.stageBody.scrollTop = 0;
+                const isLast = index === sectionOrder.length - 1;
+                chapterLabel.textContent = isLast ? "BACK TO TOP" : "LEARN MORE";
+                chapterNext.classList.toggle("return-to-top", isLast);
+                chapterNext.setAttribute("aria-label", isLast ? "BACK TO TOP · 返回首章" : `LEARN MORE · 下一章：${sections[sectionOrder[index + 1]].title}`);
+                if (index === 0 && document.activeElement === chapterBack) chapterNext.focus({ preventScroll: true });
+                chapterBack.hidden = index === 0;
+                chapterPagination.textContent = `${sections[sectionId].number} / ${String(sectionOrder.length).padStart(2, "0")}`;
+                const booting = boot && !prefersReducedMotion();
+                if (boot) {
+                    elements.shell.classList.toggle("booting", booting);
+                    elements.shell.classList.remove("boot-await");
+                }
+                if ((animated || booting) && !prefersReducedMotion()) {
+                    reveal = flickerChapter(true, booting ? 360 : 0);
+                    await reveal.done;
+                }
+            } finally {
+                exit?.clear();
+                reveal?.clear();
+                elements.stageCard.inert = false;
+                chapterMoving = false;
+            }
         }
 
         function setupWorks() {
             const rows = Array.from(document.querySelectorAll(".project-row"));
             rows.forEach((row) => {
                 row.addEventListener("click", () => {
-                    const project = projectData[Number(row.dataset.project)];
-                    rows.forEach((item) => item.classList.remove("active"));
-                    row.classList.add("active");
-                    document.getElementById("featured-kicker").textContent = `${project.year} / ${project.status}`;
-                    document.getElementById("featured-title").textContent = project.title;
-                    document.getElementById("featured-desc").textContent = project.desc;
-                    document.getElementById("featured-tags").innerHTML = project.tags.map((tag) => `<span class="project-chip">${tag}</span>`).join("");
+                    setFeaturedProject(Number(row.dataset.project), rows);
                 });
             });
+        }
+
+        function setFeaturedProject(projectIndex, rows) {
+            const project = projectData[projectIndex];
+            const card = elements.view.querySelector(".featured-work");
+            if (!project || !card) return;
+            rows.forEach(row => row.classList.toggle("active", Number(row.dataset.project) === projectIndex));
+            card.querySelector("#featured-kicker").textContent = `${project.year} / ${project.status}`;
+            card.querySelector("#featured-title").textContent = project.title;
+            card.querySelector("#featured-desc").textContent = project.desc;
+            projectAnimation?.cancel();
+            if (!prefersReducedMotion()) {
+                projectAnimation = card.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 230, easing: "ease-out" });
+            }
         }
 
         function setupContact() {
@@ -1679,83 +559,15 @@
             });
         }
 
-        function updateClock() {
-            elements.clock.textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-        }
-
-        navButtons.forEach((button, index) => {
-            button.addEventListener("click", () => setSection(button.dataset.section));
-            button.addEventListener("keydown", (event) => {
-                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-                event.preventDefault();
-                let nextIndex = index;
-                if (event.key === "ArrowLeft") nextIndex = (index - 1 + navButtons.length) % navButtons.length;
-                if (event.key === "ArrowRight") nextIndex = (index + 1) % navButtons.length;
-                if (event.key === "Home") nextIndex = 0;
-                if (event.key === "End") nextIndex = navButtons.length - 1;
-                navButtons[nextIndex].focus();
-                setSection(navButtons[nextIndex].dataset.section);
-            });
+        chapterNext.addEventListener("click", () => {
+            const index = sectionOrder.indexOf(currentSection);
+            setSection(sectionOrder[(index + 1) % sectionOrder.length]);
+        });
+        chapterBack.addEventListener("click", () => {
+            setSection(sectionOrder[sectionOrder.indexOf(currentSection) - 1]);
         });
 
-        elements.playButton.addEventListener("click", togglePlay);
-        elements.prevButton.addEventListener("click", previousTrack);
-        elements.nextButton.addEventListener("click", () => nextTrack(true));
-        elements.shuffleButton.addEventListener("click", () => {
-            shuffle = !shuffle;
-            localStorage.setItem(storage.shuffle, String(shuffle));
-            elements.shuffleButton.classList.toggle("active", shuffle);
-            elements.shuffleButton.setAttribute("aria-pressed", String(shuffle));
-        });
-        elements.loopButton.addEventListener("click", () => {
-            loopMode = loopMode === "all" ? "one" : loopMode === "one" ? "off" : "all";
-            localStorage.setItem(storage.loop, loopMode);
-            elements.loopButton.classList.toggle("active", loopMode !== "off");
-            elements.loopButton.setAttribute("aria-pressed", String(loopMode !== "off"));
-            elements.loopButton.setAttribute("aria-label", `循环模式：${loopMode}`);
-        });
-        elements.topSoundToggle.addEventListener("click", () => {
-            elements.audio.muted = !elements.audio.muted;
-            updateMuteUI();
-        });
-        elements.volume.addEventListener("input", updateVolume);
-        elements.progress.addEventListener("input", () => { isSeeking = true; });
-        elements.progress.addEventListener("change", () => {
-            const duration = elements.audio.duration || 0;
-            elements.audio.currentTime = duration * (Number(elements.progress.value) / 1000);
-            isSeeking = false;
-            syncPlayerState();
-        });
-        elements.lyricsWindow.addEventListener("scroll", () => {
-            manualLyricsUntil = Date.now() + 3600;
-        });
-        elements.audio.addEventListener("timeupdate", syncPlayerState);
-        elements.audio.addEventListener("loadedmetadata", syncPlayerState);
-        elements.audio.addEventListener("play", syncPlayerState);
-        elements.audio.addEventListener("pause", syncPlayerState);
-        elements.audio.addEventListener("ended", () => {
-            if (loopMode === "one") {
-                elements.audio.currentTime = 0;
-                playAudio();
-            } else if (loopMode === "all" || trackIndex < tracks.length - 1) {
-                nextTrack(false);
-            } else {
-                pauseAudio();
-            }
-        });
-
-        updateClock();
-        setInterval(updateClock, 30000);
-        elements.volume.value = String(Math.round((Number.parseFloat(localStorage.getItem(storage.volume) || "0.34")) * 100));
-        updateVolume();
-        elements.audio.muted = localStorage.getItem(storage.muted) === "true";
-        updateMuteUI();
-        elements.shuffleButton.classList.toggle("active", shuffle);
-        elements.shuffleButton.setAttribute("aria-pressed", String(shuffle));
-        elements.loopButton.classList.toggle("active", loopMode !== "off");
-        elements.loopButton.setAttribute("aria-pressed", String(loopMode !== "off"));
-        loadTrack(trackIndex, true);
-        setSection("about");
+        setSection("about", { immediate: true, boot: true });
     </script>
 </body>
 </html>

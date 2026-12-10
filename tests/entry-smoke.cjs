@@ -43,7 +43,7 @@ const assert = require("node:assert/strict");
         }
         await page.waitForLoadState("domcontentloaded");
         await page.waitForFunction(() => document.querySelector(".scene").naturalWidth > 0);
-        assert.equal(await page.locator("#entry-title").evaluate(el => getComputedStyle(el).animationName), "title-reveal");
+        assert.equal(await page.locator("#entry-title").evaluate(el => getComputedStyle(el).opacity), "0");
         await page.mouse.move(1400, 850);
         await page.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector(".scenes")).transform).m41 > 4);
         assert.ok(await page.locator(".scenes").evaluate(el => {
@@ -66,8 +66,10 @@ const assert = require("node:assert/strict");
         if (await isPlaying()) await musicButton.click();
         await musicButton.click();
         await page.waitForFunction(() => document.querySelector("#entry-audio").currentTime > 0);
+        assert.equal(await musicButton.evaluate(el => el.classList.contains("is-playing")), true);
         await musicButton.click();
         assert.equal(await isPlaying(), false);
+        await page.waitForFunction(() => !document.querySelector("#entry-music").classList.contains("is-playing"));
         assert.equal(page.url(), url, "Music control must not navigate");
         await page.mouse.move(500, 400);
         await page.mouse.down();
@@ -77,6 +79,10 @@ const assert = require("node:assert/strict");
         assert.equal(page.url(), url, "Dragging must not navigate");
         await page.waitForFunction(() => document.querySelectorAll(".memory-line.is-visible").length === 5);
         assert.equal(await page.locator(".quotes-complete").count(), 0);
+        await page.waitForFunction(() => document.querySelector(".quotes-complete"));
+        assert.equal(await page.locator("#entry-title").evaluate(el => getComputedStyle(el).animationName), "title-reveal");
+        assert.equal(await page.locator(".start-hint").evaluate(el => getComputedStyle(el).opacity), "0");
+        await page.waitForFunction(() => document.querySelector(".title-complete"));
         await page.waitForFunction(() => getComputedStyle(document.querySelector(".start-hint")).opacity === "1");
 
         await page.screenshot({ path: path.join(snapshots, "desktop.png") });
@@ -105,7 +111,15 @@ const assert = require("node:assert/strict");
             getComputedStyle(document.querySelector(".scenes")).transform === "none");
         await page.waitForFunction(() => document.querySelectorAll(".memory-line.is-visible").length === 5);
         assert.equal(await page.locator(".memory-line.is-visible").count(), 5);
+        await musicButton.locator("svg").click();
+        await page.waitForFunction(() => !document.querySelector("#entry-audio").paused);
+        const initialVolume = await page.locator("#entry-audio").evaluate(el => el.volume);
+        assert.ok(initialVolume > 0);
         await page.locator("#entry-link").click();
+        await page.waitForFunction(initial => {
+            const audio = document.querySelector("#entry-audio");
+            return !audio.paused && audio.volume > 0 && audio.volume < initial * .8;
+        }, initialVolume);
         await page.waitForURL("**/main.html");
         await page.goBack();
         await page.waitForSelector(".entry:not(.started)");
