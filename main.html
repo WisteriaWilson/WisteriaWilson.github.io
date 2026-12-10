@@ -10,6 +10,8 @@
 </head>
 <body>
     <main class="archive-shell boot-await" id="archive-shell" data-section="about">
+        <div class="archive-plate is-current" data-plate="about" aria-hidden="true"></div>
+        <div class="archive-plate" aria-hidden="true"></div>
         <div class="archive-grid" aria-hidden="true"></div>
         <a class="archive-home" href="index.html" aria-label="返回登录页" title="返回登录页">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
@@ -163,19 +165,19 @@
                                     <button class="collection-arrow" type="button" data-collection-step="-1" aria-label="上一类作品" aria-controls="collection-page">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
                                     </button>
-                                    <article class="collection-page" id="collection-page" aria-live="polite">
-                                        ${renderCollectionPage(0)}
-                                    </article>
+                                    <div class="collection-window" id="collection-page" aria-live="polite">
+                                        <div class="collection-reel">${renderCollectionReel(0)}</div>
+                                    </div>
                                     <button class="collection-arrow" type="button" data-collection-step="1" aria-label="下一类作品" aria-controls="collection-page">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                                     </button>
                                 </div>
                                 <div class="collection-dial">
-                                    <svg class="collection-arc" viewBox="0 0 56 154" preserveAspectRatio="none" aria-hidden="true">
-                                        <path d="M43 18Q-17 77 43 136"/>
+                                    <svg class="collection-arc" viewBox="0 0 36 154" aria-hidden="true">
+                                        <path d="M3 0Q61 77 3 154"/>
                                     </svg>
                                     <ol aria-label="收藏分类">
-                                        ${collectionThemes.map(([name], index) => `<li${index === 0 ? ' aria-current="true"' : ""}>${name}</li>`).join("")}
+                                        ${collectionThemes.map(([name], index) => `<li data-slot="${(index + 1) % collectionThemes.length}"${index === 0 ? ' aria-current="true"' : ""}>${name}</li>`).join("")}
                                     </ol>
                                 </div>
                             </section>
@@ -246,6 +248,15 @@
             ["电影作品", films, "collection-covers", "电影海报"]
         ];
 
+        function renderCollectionReel(index) {
+            return [-2, -1, 0, 1, 2].map(slot => {
+                const theme = (index + slot + collectionThemes.length) % collectionThemes.length;
+                return `<article class="collection-page${slot === 0 ? " is-current" : ""}" style="--slot: ${slot}"${slot === 0 ? "" : ' aria-hidden="true" inert'}>
+                    ${renderCollectionPage(theme)}
+                </article>`;
+            }).join("");
+        }
+
         function renderCollectionPage(index) {
             const [name, entries, directory, imageLabel] = collectionThemes[index];
             return `
@@ -312,6 +323,81 @@
             return motionQuery.matches;
         }
 
+        const plateFiles = { about: "02", works: "03", hobbies: "05", music: "11", contact: "15" };
+        const plateImages = new Map();
+        let activePlate = elements.shell.querySelector(".archive-plate.is-current");
+        let sparePlate = elements.shell.querySelector(".archive-plate:not(.is-current)");
+
+        function loadPlate(sectionId) {
+            if (!plateImages.has(sectionId)) {
+                const image = new Image();
+                image.src = `assets/entry-stills/${plateFiles[sectionId]}.webp`;
+                plateImages.set(sectionId, image.decode().catch(() => {}));
+            }
+            return plateImages.get(sectionId);
+        }
+
+        async function showPlate(sectionId, direction) {
+            if (activePlate.dataset.plate === sectionId) return;
+            sparePlate.dataset.plate = sectionId;
+            if (direction && !prefersReducedMotion()) {
+                sparePlate.classList.add("is-incoming");
+                const slide = { duration: 640, easing: "cubic-bezier(.65,0,.23,1)", fill: "both" };
+                const out = `translateY(${-direction * 100}%)`;
+                const incoming = sparePlate.animate([
+                    { opacity: 1, transform: `translateY(${direction * 100}%)` },
+                    { opacity: 1, transform: "translateY(0)" }
+                ], slide);
+                const outgoing = activePlate.animate([{ transform: "translateY(0)" }, { transform: out }], slide);
+                const content = elements.stageCard.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-direction * 100}dvh)` }], slide);
+                await incoming.finished;
+                incoming.cancel();
+                outgoing.cancel();
+                content.cancel();
+            }
+            activePlate.classList.remove("is-current");
+            sparePlate.classList.add("is-current");
+            sparePlate.classList.remove("is-incoming");
+            [activePlate, sparePlate] = [sparePlate, activePlate];
+        }
+
+        async function rewindPlates(from, to) {
+            const route = sectionOrder.slice(to, from).reverse();
+            await Promise.all(route.map(loadPlate));
+            if (prefersReducedMotion()) {
+                await showPlate(sectionOrder[to], 0);
+                return;
+            }
+
+            const strip = route.map(sectionId => {
+                const plate = document.createElement("div");
+                plate.className = "archive-plate is-incoming";
+                plate.dataset.plate = sectionId;
+                plate.setAttribute("aria-hidden", "true");
+                return plate;
+            });
+            elements.shell.prepend(...strip);
+            const travel = route.length * 100;
+            const timing = { duration: 1180, easing: "cubic-bezier(.52,.02,.38,1)", fill: "both" };
+            const slides = [activePlate, ...strip].map((plate, i) => plate.animate([
+                { opacity: 1, transform: `translateY(${-100 * i}%)` },
+                { opacity: 1, transform: `translateY(${travel - 100 * i}%)` }
+            ], timing));
+            const content = elements.stageCard.animate([
+                { transform: "translateY(0)", opacity: 1 },
+                { transform: "translateY(100dvh)", opacity: 0, offset: .3 },
+                { transform: "translateY(100dvh)", opacity: 0 }
+            ], timing);
+            try {
+                await Promise.all(slides.map(slide => slide.finished));
+                await showPlate(sectionOrder[to], 0);
+            } finally {
+                content.cancel();
+                slides.forEach(slide => slide.cancel());
+                strip.forEach(plate => plate.remove());
+            }
+        }
+
         function applySectionContent(sectionId) {
             const section = sections[sectionId];
             if (!section) return;
@@ -331,30 +417,57 @@
 
         function setupCollection() {
             const collection = elements.view.querySelector(".collection");
-            const page = collection.querySelector("#collection-page");
+            const reel = collection.querySelector(".collection-reel");
             const items = [...collection.querySelectorAll(".collection-dial li")];
+            const stops = ["12%", "50%", "88%"];
             let index = 0;
-            let animation;
-            page.addEventListener("click", event => {
+            let moving = false;
+            reel.addEventListener("click", event => {
+                if (moving) return;
                 const button = event.target.closest("[data-song]");
                 if (button) openCollectionPlayer(music.find(track => track.song === Number(button.dataset.song)));
             });
             collection.querySelectorAll("[data-collection-step]").forEach(button => {
-                button.addEventListener("click", () => {
+                button.addEventListener("click", async () => {
+                    if (moving) return;
+                    moving = true;
                     const step = Number(button.dataset.collectionStep);
                     index = (index + step + collectionThemes.length) % collectionThemes.length;
-                    page.innerHTML = renderCollectionPage(index);
+                    const animated = !prefersReducedMotion();
                     items.forEach((item, i) => {
+                        const from = Number(item.dataset.slot);
+                        const to = (i - index + 1 + items.length) % items.length;
+                        for (const motion of item.getAnimations()) motion.cancel();
+                        item.dataset.slot = to;
                         if (i === index) item.setAttribute("aria-current", "true");
                         else item.removeAttribute("aria-current");
+                        if (!animated) return;
+                        const wraps = Math.abs(from - to) > 1;
+                        const start = { offsetDistance: stops[from], opacity: 1 };
+                        const end = { offsetDistance: stops[to], opacity: 1 };
+                        item.animate(wraps ? [
+                            start,
+                            { offsetDistance: step > 0 ? "0%" : "100%", opacity: 0, offset: .48 },
+                            { offsetDistance: step > 0 ? "100%" : "0%", opacity: 0, offset: .52 },
+                            end
+                        ] : [start, end], { duration: 460, easing: "cubic-bezier(.22,.68,.2,1)" });
                     });
-                    animation?.cancel();
-                    if (!prefersReducedMotion()) {
-                        animation = page.animate([
-                            { opacity: .35, transform: `translateY(${step * 12}px)` },
-                            { opacity: 1, transform: "translateY(0)" }
-                        ], { duration: 280, easing: "ease-out" });
+                    if (animated) {
+                        const pages = reel.querySelectorAll(".collection-page");
+                        pages[2].inert = true;
+                        pages[2].classList.remove("is-current");
+                        pages[2 + step].classList.add("is-current");
+                        const slide = reel.animate([
+                            { transform: "translateY(0)" },
+                            { transform: `translateY(${-step * 100}%)` }
+                        ], { duration: 460, easing: "cubic-bezier(.22,.68,.2,1)", fill: "forwards" });
+                        await slide.finished;
+                        reel.innerHTML = renderCollectionReel(index);
+                        slide.cancel();
+                    } else {
+                        reel.innerHTML = renderCollectionReel(index);
                     }
+                    moving = false;
                 });
             });
         }
@@ -375,7 +488,7 @@
             const nodes = [];
             while (walker.nextNode()) {
                 const node = walker.currentNode;
-                if (node.data.trim() && !node.parentElement.closest(".section-meta .label, .copy-action")) nodes.push(node);
+                if (node.data.trim() && !node.parentElement.closest(".section-meta .label, .copy-action, .collection-page[aria-hidden]")) nodes.push(node);
             }
             const stage = elements.stageCard;
             const origin = stage.getBoundingClientRect();
@@ -480,16 +593,18 @@
             const animated = !immediate && !prefersReducedMotion();
             chapterMoving = true;
             elements.stageCard.inert = true;
-            let exit;
             let reveal;
 
             try {
+                const plateReady = loadPlate(sectionId);
                 if (animated) {
-                    exit = flickerChapter(false);
-                    await exit.done;
+                    const previous = sectionOrder.indexOf(currentSection);
+                    await plateReady;
+                    if (previous - index > 1) await rewindPlates(previous, index);
+                    else await showPlate(sectionId, index > previous ? 1 : -1);
+                } else {
+                    await showPlate(sectionId, 0);
                 }
-                exit?.clear();
-                exit = null;
                 currentSection = sectionId;
                 applySectionContent(sectionId);
                 elements.stageBody.scrollTop = 0;
@@ -510,7 +625,6 @@
                     await reveal.done;
                 }
             } finally {
-                exit?.clear();
                 reveal?.clear();
                 elements.stageCard.inert = false;
                 chapterMoving = false;
@@ -568,6 +682,7 @@
         });
 
         setSection("about", { immediate: true, boot: true });
+        window.addEventListener("load", () => sectionOrder.slice(1).forEach(loadPlate), { once: true });
     </script>
 </body>
 </html>

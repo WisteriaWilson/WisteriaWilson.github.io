@@ -35,24 +35,24 @@ svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColo
     grid-template-rows: minmax(0, 1fr);
     overflow: clip;
 }
-.archive-shell {
+.archive-plate {
     --plate: url("entry-stills/02.webp");
     --plate-position: 59% 50%;
-}
-.archive-shell[data-section="works"] { --plate: url("entry-stills/03.webp"); }
-.archive-shell[data-section="hobbies"] { --plate: url("entry-stills/05.webp"); --plate-position: 72% 50%; }
-.archive-shell[data-section="music"] { --plate: url("entry-stills/11.webp"); }
-.archive-shell[data-section="contact"] { --plate: url("entry-stills/15.webp"); --plate-position: 66% 50%; }
-.archive-shell::before {
-    content: "";
     position: absolute;
     inset: 0 0 0 20%;
-    z-index: -2;
+    z-index: -3;
+    opacity: 0;
     pointer-events: none;
     background: linear-gradient(90deg, var(--bg), rgb(16 22 23 / 52%) 45%, rgb(16 22 23 / 34%)),
         linear-gradient(0deg, var(--bg) 3%, transparent 53%, rgb(16 22 23 / 58%)),
         var(--plate) var(--plate-position) / cover;
 }
+.archive-plate.is-current { opacity: 1; }
+.archive-plate.is-incoming { z-index: -2; }
+.archive-plate[data-plate="works"] { --plate: url("entry-stills/03.webp"); }
+.archive-plate[data-plate="hobbies"] { --plate: url("entry-stills/05.webp"); --plate-position: 72% 50%; }
+.archive-plate[data-plate="music"] { --plate: url("entry-stills/11.webp"); }
+.archive-plate[data-plate="contact"] { --plate: url("entry-stills/15.webp"); --plate-position: 66% 50%; }
 .archive-shell.boot-await::after,
 .archive-shell.booting::after {
     content: "";
@@ -155,24 +155,48 @@ svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColo
 .habit-item .label { margin-left: 12px; }
 .habit-item p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .collection {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(88px, 30%);
     gap: clamp(8px, 2vw, 30px);
     align-items: center;
 }
-.collection-stack { display: grid; justify-items: center; gap: 10px; }
+.collection-stack { display: grid; justify-items: center; gap: 6px; }
 .collection-arrow {
     width: 44px; height: 44px; display: grid; place-items: center;
     padding: 0; border: 1px solid var(--line); color: var(--muted);
     background: rgb(16 22 23 / 60%);
     transition: background 180ms, color 180ms, border-color 180ms;
 }
+.collection-arrow {
+    position: absolute;
+    z-index: 1;
+    right: 18px;
+}
+.collection-arrow[data-collection-step="-1"] { top: 0; }
+.collection-arrow[data-collection-step="1"] { bottom: 0; }
 .collection-arrow:hover { color: var(--accent); background: var(--surface); border-color: var(--accent); }
+.collection-window {
+    display: grid;
+    grid-template-rows: clamp(18px, 4vh, 32px) auto clamp(18px, 4vh, 32px);
+    width: 100%;
+    overflow: clip;
+}
+.collection-reel { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .collection-page {
-    width: 100%; display: grid; place-content: start stretch; gap: 9px; padding-block: 10px;
+    grid-area: 1 / 1;
+    transform: translateY(calc(var(--slot) * 100%));
+    width: 100%; display: grid; grid-template-columns: minmax(0, 1fr);
+    place-content: start stretch; gap: 5px; padding-block: 6px;
     border-block: 1px solid var(--line);
     background: linear-gradient(90deg, transparent, rgb(16 22 23 / 70%), transparent);
+    opacity: .36;
+    scale: .87 1;
+    filter: blur(2px);
+    transition: opacity 460ms var(--ease), filter 460ms var(--ease), scale 460ms var(--ease);
 }
+.collection-page.is-current { opacity: 1; filter: none; scale: 1; }
+.collection-page:not(.is-current) { pointer-events: none; }
 .collection-number {
     margin: 0; color: var(--muted); font: 10px/1.3 var(--font-mono); letter-spacing: .14em;
 }
@@ -180,9 +204,9 @@ svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColo
 .collection-list { margin: 0; padding: 0; list-style: none; }
 .collection-entry {
     display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center;
-    gap: 12px; padding-block: 6px; border-top: 1px solid var(--line);
+    gap: 12px; padding-block: 3px; border-top: 1px solid var(--line);
 }
-.collection-entry img { display: block; width: 40px; height: 60px; object-fit: contain; }
+.collection-entry img { display: block; width: 40px; height: 46px; object-fit: contain; }
 .collection-info { display: grid; gap: 3px; min-width: 0; font-size: 12px; line-height: 1.32; overflow-wrap: anywhere; }
 .collection-info strong { font-size: 13px; font-weight: 550; }
 .collection-info span { color: var(--muted); }
@@ -206,21 +230,21 @@ svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColo
 .collection-player p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .collection-player a { color: var(--accent); }
 .collection-dial { position: relative; height: 154px; }
-.collection-arc { position: absolute; inset: 0; width: 56px; height: 100%; color: #919b9a; stroke-dasharray: 2 5; }
+.collection-arc { position: absolute; inset: 0; width: 36px; height: 100%; overflow: visible; color: #919b9a; stroke-dasharray: 2 5; }
 .collection-dial ol {
-    position: relative; height: 100%; display: grid; align-content: space-between;
-    margin: 0; padding: 8px 0; list-style: none;
+    position: relative; height: 100%; margin: 0; padding: 0; list-style: none;
 }
 .collection-dial li {
-    display: flex; align-items: center; gap: 7px; padding-left: 37px;
+    position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px;
+    offset-path: path("M3 0Q61 77 3 154"); offset-anchor: 4px 50%; offset-rotate: 0deg;
     white-space: nowrap; color: var(--muted); font-size: 11px;
     transition: color 180ms, text-shadow 180ms;
 }
-.collection-dial li:nth-child(2) { padding-left: 8px; }
+.collection-dial li[data-slot="0"] { offset-distance: 12%; }
+.collection-dial li[data-slot="1"] { offset-distance: 50%; }
+.collection-dial li[data-slot="2"] { offset-distance: 88%; }
 @media (max-width: 440px) {
-    .collection-dial li { padding-left: 27px; gap: 4px; font-size: 10px; }
-    .collection-dial li:nth-child(2) { padding-left: 4px; }
-    .collection-arc { width: 43px; }
+    .collection-dial li { gap: 4px; font-size: 10px; }
     .collection-entry { gap: 6px; }
 }
 .collection-dial li::before { content: ""; flex: none; width: 7px; height: 7px; border: 1px solid #919b9a; border-radius: 50%; background: var(--bg); }
@@ -266,12 +290,31 @@ svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColo
     .hero-title { font-size: clamp(32px, 5vw, 68px); }
 }
 @media (max-width: 760px) {
-    .archive-shell::before { inset: 0; background-position: center, center, var(--plate-position); }
+    .archive-plate { inset: 0; background-position: center, center, var(--plate-position); }
     .view-panel { padding: 22px 3px 26px; }
     .about-layout, .works-layout, .hobby-layout, .music-layout, .contact-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .archive-shell[data-section="music"] .view-panel { padding-block: 8px; }
+    .music-layout { gap: 8px; }
+    .music-layout .hero-title { margin: 4px 0 3px; }
     .hero-title, .featured-work h2 { font-size: clamp(35px, 9vw, 60px); }
     .profile-rack { padding-left: 14px; }
     .chapter-pagination { font-size: 10px; }
+}
+@media (max-width: 380px) {
+    .archive-shell[data-section="music"] { --gutter: 12px; }
+    .archive-shell[data-section="music"] .view-panel { padding-block: 2px; }
+    .music-layout .hero-title { font-size: 27px; }
+    .collection { grid-template-columns: minmax(0, 1fr) 78px; gap: 3px; }
+    .collection-window { grid-template-rows: 16px auto 16px; }
+    .collection-page { gap: 2px; padding-block: 3px; }
+    .collection-entry { padding-block: 1px; }
+    .collection-entry { grid-template-columns: 28px minmax(0, 1fr); gap: 4px; }
+    .collection-track { grid-template-columns: 28px minmax(0, 1fr) 36px; }
+    .collection-play { width: 36px; }
+    .collection-entry img { width: 28px; height: 38px; }
+    .collection-info { gap: 1px; font-size: 11px; }
+    .collection-info strong { font-size: 12px; }
+    .collection-track .collection-detail { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .archive-shell.boot-await::after, .archive-shell.booting::after { display: none; }
